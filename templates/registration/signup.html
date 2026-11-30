@@ -1,32 +1,233 @@
-
 {% extends "base.html" %}
-
-{% block title %}Sign Up | InSureRance{% endblock %}
+{% block title %}Register | InSureRance{% endblock %}
 
 {% block content %}
+<div class="auth-page">
+    <div class="auth-shell">
 
-<div class="auth-container">
-    <div class="auth-box">
+        <div class="auth-visual">
+            <div class="auth-visual-content">
+                <h1>InSureRance</h1>
+                <p class="auth-tagline">
+                    Learn insurance in a simpler, friendlier, and smarter way.
+                </p>
 
-        <h2>Create an Account</h2>
-        <p>Join InSureRance and start learning about insurance.</p>
+                <div class="auth-points">
+                    <div class="point-card">
+                        <strong>Learn</strong>
+                        <span>Understand insurance basics step by step.</span>
+                    </div>
+                    <div class="point-card">
+                        <strong>Explore</strong>
+                        <span>Discover topics that match your needs.</span>
+                    </div>
+                    <div class="point-card">
+                        <strong>Protect</strong>
+                        <span>Build confidence in making informed decisions.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-        <form method="POST">
-            {% csrf_token %}
+        <div class="auth-form-panel">
+            <div class="auth-form-box">
+                <h2>Create an account</h2>
+                <p class="auth-subtitle">
+                    Start learning about insurance with InSureRance.
+                </p>
 
-            {{ form.as_p }}
+                <form method="post">
+                    {% csrf_token %}
 
-            <button type="submit" class="primary-btn">
-                Create Account
-            </button>
-        </form>
+                    {{ form.non_field_errors }}
 
-        <p>
-            Already have an account?
-            <a href="{% url 'login' %}">Log in</a>
-        </p>
+                    {% for field in form %}
+                        <div class="form-field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+                            {{ field }}
+
+                            {% if field.name == "username" %}
+                                <small id="username-status" class="field-status" aria-live="polite"></small>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <small class="field-error">{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                    <button id="signup-submit" type="submit" class="primary-btn">
+                        Create Account
+                    </button>
+                </form>
+
+                <p class="auth-bottom">
+                    Already have an account?
+                    <a href="{% url 'login' %}">Log in</a>
+                </p>
+            </div>
+        </div>
 
     </div>
 </div>
 
+<script>
+const usernameInput = document.getElementById("id_username");
+const emailInput = document.getElementById("id_email");
+const passwordInput = document.getElementById("id_password1");
+const confirmInput = document.getElementById("id_password2");
+const usernameStatus = document.getElementById("username-status");
+const submitButton = document.getElementById("signup-submit");
+
+let usernameTimer;
+let requestId = 0;
+let usernameState = "idle";
+
+function showStatus(input, element, message, type) {
+    element.textContent = message;
+    element.className = "field-status " + type;
+
+    input.classList.remove("input-error", "input-success");
+
+    if (type === "error") {
+        input.classList.add("input-error");
+    } else if (type === "success") {
+        input.classList.add("input-success");
+    }
+}
+
+function updateButton() {
+    const emailInvalid = emailInput.value.trim() && !emailInput.validity.valid;
+    const passwordsMismatch = confirmInput.value && passwordInput.value !== confirmInput.value;
+
+    submitButton.disabled =
+        usernameState === "checking" ||
+        usernameState === "taken" ||
+        Boolean(emailInvalid) ||
+        Boolean(passwordsMismatch);
+}
+
+usernameInput.addEventListener("input", function () {
+    clearTimeout(usernameTimer);
+
+    const username = this.value.trim();
+    const currentRequest = ++requestId;
+
+    if (!username) {
+        usernameState = "idle";
+        showStatus(this, usernameStatus, "", "");
+        updateButton();
+        return;
+    }
+
+    usernameState = "checking";
+    showStatus(this, usernameStatus, "Checking username...", "checking");
+    updateButton();
+
+    usernameTimer = setTimeout(async function () {
+        try {
+            const url = "{% url 'check_username' %}?username=" + encodeURIComponent(username);
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Username check failed");
+            }
+
+            const data = await response.json();
+            if (currentRequest !== requestId) return;
+
+            usernameState = data.taken ? "taken" : "available";
+
+            showStatus(
+                usernameInput,
+                usernameStatus,
+                data.taken ? "Username already taken. Try another." : "Username is available.",
+                data.taken ? "error" : "success"
+            );
+        } catch (error) {
+            if (currentRequest !== requestId) return;
+
+            usernameState = "unknown";
+            showStatus(
+                usernameInput,
+                usernameStatus,
+                "Unable to check right now. We'll verify when you submit.",
+                "checking"
+            );
+        }
+
+        updateButton();
+    }, 250);
+});
+
+const emailStatus = document.createElement("small");
+emailStatus.className = "field-status";
+emailStatus.setAttribute("aria-live", "polite");
+emailInput.after(emailStatus);
+
+emailInput.addEventListener("input", function () {
+    const email = this.value.trim();
+
+    if (!email) {
+        showStatus(this, emailStatus, "", "");
+    } else if (!this.validity.valid) {
+        showStatus(this, emailStatus, "Enter a valid email address.", "error");
+    } else {
+        showStatus(this, emailStatus, "Email format looks good.", "success");
+    }
+
+    updateButton();
+});
+
+const passwordStatus = document.createElement("small");
+passwordStatus.className = "field-status";
+passwordStatus.setAttribute("aria-live", "polite");
+confirmInput.after(passwordStatus);
+
+function checkPasswords() {
+    const password = passwordInput.value;
+    const confirmation = confirmInput.value;
+
+    if (!confirmation) {
+        showStatus(confirmInput, passwordStatus, "", "");
+    } else if (password !== confirmation) {
+        showStatus(confirmInput, passwordStatus, "Passwords do not match.", "error");
+    } else {
+        showStatus(confirmInput, passwordStatus, "Passwords match.", "success");
+    }
+
+    updateButton();
+}
+
+passwordInput.addEventListener("input", checkPasswords);
+confirmInput.addEventListener("input", checkPasswords);
+
+function addPasswordToggle(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "password-wrapper";
+
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "password-toggle";
+    button.textContent = "Show";
+
+    button.addEventListener("click", function () {
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        button.textContent = isHidden ? "Hide" : "Show";
+    });
+
+    wrapper.appendChild(button);
+}
+
+addPasswordToggle("id_password1");
+addPasswordToggle("id_password2");
+</script>
 {% endblock %}

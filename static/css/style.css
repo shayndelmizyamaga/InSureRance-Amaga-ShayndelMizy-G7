@@ -1,5 +1,5 @@
 
-/* InSureRance - Main Styles */
+/* INSURERANCE - MAIN STYLES */
 
 * {
     box-sizing: border-box;
@@ -8,23 +8,28 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background-color: #f8f8f5;
+    background: #f8f8f5;
     color: #26352e;
 }
 
 a {
-    text-decoration: none;
     color: #285c45;
+    text-decoration: none;
 }
 
-/* Navigation */
+button, input {
+    font: inherit;
+}
+
+/* NAVIGATION */
 
 .topbar {
-    background: white;
+    background: #fff;
     padding: 18px 6%;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 15px;
     border-bottom: 1px solid #e5e5e5;
 }
 
@@ -48,17 +53,26 @@ a {
     color: #444;
 }
 
-.logout-btn,
-.primary-btn {
+.topnav form {
+    margin: 0;
+}
+
+.primary-btn,
+.logout-btn {
     background: #285c45;
     color: white;
     border: none;
-    padding: 10px 16px;
+    padding: 11px 18px;
     border-radius: 5px;
     cursor: pointer;
 }
 
-/* Dashboard */
+.primary-btn:hover,
+.logout-btn:hover {
+    background: #204b38;
+}
+
+/* DASHBOARD */
 
 .dashboard-layout {
     display: flex;
@@ -67,9 +81,10 @@ a {
 
 .sidebar {
     width: 230px;
+    flex-shrink: 0;
+    padding: 25px 15px;
     background: white;
     border-right: 1px solid #e5e5e5;
-    padding: 25px 15px;
 }
 
 .sidebar-heading {
@@ -98,7 +113,7 @@ a {
     padding: 35px 5%;
 }
 
-/* Welcome Section */
+/* DASHBOARD CONTENT */
 
 .hero {
     background: #254d3b;
@@ -117,12 +132,10 @@ a {
     max-width: 600px;
 }
 
-/* Dashboard Cards */
-
 .stats-grid,
 .feature-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 15px;
     margin-top: 20px;
 }
@@ -159,8 +172,6 @@ a {
     color: #587b64;
 }
 
-/* Other Sections */
-
 .section-heading {
     margin-top: 30px;
 }
@@ -177,6 +188,178 @@ a {
     border-radius: 7px;
 }
 
+/* REGISTRATION, LOGIN AND PROFILE */
+
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 45px 20px;
+    min-height: 75vh;
+}
+
+.auth-box {
+    width: 100%;
+    max-width: 510px;
+    padding: 35px 38px;
+    background: #fff;
+    border: 1px solid #e0e4df;
+    border-radius: 7px;
+}
+
+.auth-box h2 {
+    font-size: 24px;
+    margin: 0 0 10px;
+    color: #243e33;
+}
+
+.auth-box > p {
+    color: #68756d;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 26px;
+}
+
+/* SHARED FORM FIELDS */
+
+.auth-box input {
+    display: block;
+    width: 100%;
+    height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cfd7d0;
+    border-radius: 5px;
+    background: white;
+    font-size: 14px;
+}
+
+.auth-box input:focus {
+    border-color: #285c45;
+    outline: 2px solid #e1ebe4;
+}
+
+.auth-box label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.auth-box form > button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+}
+
+/* REGISTRATION GRID */
+
+.auth-box form:has(.form-field) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+}
+
+.form-field {
+    min-width: 0;
+    margin: 0;
+}
+
+.form-field:nth-of-type(1),
+.form-field:nth-of-type(2),
+.form-field:nth-of-type(5),
+.form-field:nth-of-type(6),
+.form-field:nth-of-type(7) {
+    grid-column: 1 / -1;
+}
+
+.auth-box form:has(.form-field) > button {
+    grid-column: 1 / -1;
+    margin-top: 5px;
+}
+
+/* VALIDATION MESSAGES */
+
+.field-error,
+.status-taken,
+.errorlist {
+    display: block;
+    color: #ba3636;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.status-available {
+    display: block;
+    color: #287347;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.auth-box .helptext {
+    display: block;
+    font-size: 12px;
+    color: #777;
+}
+
+.auth-box button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.auth-box .auth-bottom {
+    margin: 22px 0 0;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* LOGIN FORM */
+
+.auth-box form:not(:has(.form-field)) p {
+    font-size: 13px;
+    margin: 0 0 18px;
+}
+
+.auth-box form:not(:has(.form-field)) label {
+    margin-bottom: 7px;
+}
+
+.auth-box form:not(:has(.form-field)) input {
+    margin-top: 7px;
+}
+
+/* USER PROFILE */
+
+.profile-info {
+    background: #f1f5f0;
+    padding: 14px 16px;
+    border-radius: 5px;
+    margin: 20px 0;
+}
+
+.profile-info p {
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+.auth-box hr {
+    border: none;
+    border-top: 1px solid #ddd;
+    margin: 22px 0;
+}
+
+/* MESSAGES AND FOOTER */
+
+.message-container {
+    padding: 15px 6%;
+}
+
+.message {
+    background: #eaf1eb;
+    padding: 12px 16px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
 .site-footer {
     padding: 20px 6%;
     background: white;
@@ -186,78 +369,39 @@ a {
 }
 
 
-/* Registration and Login */
+/* Show / Hide Password */
 
-.auth-container {
-    display: flex;
-    justify-content: center;
-    padding: 60px 20px;
-}
-
-.auth-box {
-    background: white;
+.password-wrapper {
+    position: relative;
     width: 100%;
-    max-width: 430px;
-    padding: 30px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
 }
 
-.auth-box h2 {
-    margin-top: 0;
-}
-
-.auth-box p {
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-.auth-box input {
+.auth-box .password-wrapper input {
     width: 100%;
-    padding: 10px;
-    margin-top: 5px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
+    padding-right: 65px;
 }
 
-.auth-box button {
-    width: 100%;
-    margin-top: 15px;
-}
-
-.auth-box .helptext {
-    display: block;
-    color: #777;
-    font-size: 12px;
-}
-
-.auth-box .errorlist {
-    color: #b42318;
-    font-size: 13px;
-}
-
-
-/* User Profile */
-
-.profile-info {
-    background: #f1f5f0;
-    padding: 12px 16px;
-    border-radius: 5px;
-    margin: 20px 0;
-}
-
-.profile-info p {
-    margin: 8px 0;
-    font-size: 14px;
-}
-
-.auth-box hr {
+.auth-box .password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    margin: 0;
+    padding: 5px 8px;
     border: none;
-    border-top: 1px solid #ddd;
-    margin: 20px 0;
+    background: transparent;
+    color: #285c45;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-/* Responsive */
+.auth-box .password-toggle:hover {
+    text-decoration: underline;
+}
+
+/* MOBILE */
 
 @media (max-width: 768px) {
     .dashboard-layout {
@@ -275,6 +419,23 @@ a {
 
     .topbar {
         flex-wrap: wrap;
-        gap: 15px;
+    }
+}
+
+@media (max-width: 540px) {
+    .auth-container {
+        padding: 20px 12px;
+    }
+
+    .auth-box {
+        padding: 26px 22px;
+    }
+
+    .auth-box form:has(.form-field) {
+        grid-template-columns: 1fr;
+    }
+
+    .form-field {
+        grid-column: 1 / -1;
     }
 }
