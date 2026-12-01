@@ -1,0 +1,53 @@
+
+{% extends "authenticated_layout.html" %}
+
+{% block title %}{{ lesson.title }} | InSureRance{% endblock %}
+
+{% block authenticated_content %}
+
+<section class="lesson-page">
+
+    <a href="{% url 'lesson_list' %}" class="back-link">
+        ← Back to Insurance Lessons
+    </a>
+
+    <article class="lesson-article">
+
+        <h1>{{ lesson.title }}</h1>
+
+        <div class="lesson-content">
+            {{ lesson.content|linebreaks }}
+        </div>
+
+        {% if user.role == "USER" %}
+
+            <hr>
+
+            {% if is_completed %}
+
+                <p class="lesson-completed">
+                    ✓ You have completed this lesson!
+                </p>
+
+            {% else %}
+
+                <form method="post"
+                      action="{% url 'mark_lesson_completed' lesson.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="primary-btn">
+                        Mark as Completed
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        {% endif %}
+
+    </article>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,55 @@
+
+{% extends "authenticated_layout.html" %}
+
+{% block title %}Manage Lessons | InSureRance{% endblock %}
+
+{% block authenticated_content %}
+
+<section class="hero">
+    <h1>Manage Insurance Lessons</h1>
+    <p>Create, update, and organize the insurance lessons available to students.</p>
+</section>
+
+<section class="section-heading">
+    <h2>Lesson Management</h2>
+</section>
+
+<p>
+    <a href="{% url 'lesson_create' %}" class="primary-btn">
+        + Add Lesson
+    </a>
+</p>
+
+<div class="feature-grid">
+    {% for lesson in lessons %}
+
+        <div class="feature-card">
+            <h3>{{ lesson.title }}</h3>
+
+            <p>
+                Created:
+                {{ lesson.created_at|date:"M d, Y" }}
+            </p>
+
+            <a href="{% url 'lesson_detail' lesson.pk %}">
+                View Lesson
+            </a>
+
+            <a href="{% url 'lesson_update' lesson.pk %}"
+               class="primary-btn">
+                Edit Lesson
+            </a>
+
+            <a href="{% url 'lesson_delete' lesson.pk %}">
+                Delete Lesson
+            </a>
+        </div>
+
+    {% empty %}
+
+        <p>No insurance lessons have been created yet.</p>
+
+    {% endfor %}
+</div>
+
+{% endblock %}

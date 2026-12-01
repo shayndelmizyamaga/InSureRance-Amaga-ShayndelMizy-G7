@@ -22,7 +22,7 @@
             <span>InSure<span class="brand-accent">Rance</span></span>
         </a>
 
-        <nav class="topnav">
+        <nav class="topnav" aria-label="Main navigation">
             {% if user.is_authenticated %}
 
                 <span class="nav-greeting">
@@ -57,7 +57,9 @@
     {% if messages %}
         <div class="message-container">
             {% for message in messages %}
-                <div class="message">{{ message }}</div>
+                <div class="message{% if message.level_tag %} message--{{ message.level_tag }}{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">
+                    {{ message }}
+                </div>
             {% endfor %}
         </div>
     {% endif %}
