@@ -1,4 +1,4 @@
-
+from .views import check_username
 from django.urls import path
 from .views import SignUpView, ProfileUpdateView
 
@@ -13,4 +13,8 @@ urlpatterns = [
         ProfileUpdateView.as_view(),
         name="profile_edit"
     ),
+    path(
+        "check-username/", 
+        check_username, 
+        name="check_username"),
 ]

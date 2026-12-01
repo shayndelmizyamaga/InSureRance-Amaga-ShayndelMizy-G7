@@ -1,32 +1,91 @@
-
 {% extends "base.html" %}
-
-{% block title %}Log In | InSureRance{% endblock %}
+{% block title %}Login | InSureRance{% endblock %}
 
 {% block content %}
+<div class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-visual">
+            <div class="auth-visual-content">
+                <p class="auth-eyebrow">YOUR LEARNING SPACE</p>
 
-<div class="auth-container">
-    <div class="auth-box">
+                <h1>Welcome back.</h1>
 
-        <h2>Welcome Back</h2>
-        <p>Log in to continue your insurance learning journey.</p>
+                <p class="auth-tagline">
+                    Continue learning about insurance,
+                    one lesson at a time.
+                </p>
 
-        <form method="POST">
-            {% csrf_token %}
+                <div class="login-welcome">
+                    <span class="welcome-label">PICK UP WHERE YOU LEFT OFF</span>
 
-            {{ form.as_p }}
+                    <h3>Learn at your own pace.</h3>
 
-            <button type="submit" class="primary-btn">
-                Log In
-            </button>
-        </form>
+                    <p>
+                        Review your lessons, explore new topics,
+                        and keep track of your progress.
+                    </p>
+                </div>
+            </div>
+        </div>
 
-        <p>
-            Don't have an account?
-            <a href="{% url 'signup' %}">Create an account</a>
-        </p>
+        <div class="auth-form-panel">
+            <div class="auth-form-box auth-login-box">
+                <h2>Log in</h2>
+                <p class="auth-subtitle">Access your InSureRance account.</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+
+                    {% for field in form %}
+                        <div class="form-field single-column">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+
+                            {% for error in field.errors %}
+                                <small class="field-error">{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="primary-btn">Log in</button>
+                </form>
+
+                <p class="auth-bottom">
+                    Don’t have an account?
+                    <a href="{% url 'signup' %}">Create one</a>
+                </p>
+            </div>
+        </div>
 
     </div>
 </div>
 
+<script>
+function addLoginPasswordToggle() {
+    const input = document.getElementById("id_password");
+    if (!input) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "password-wrapper";
+
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "password-toggle";
+    button.textContent = "Show";
+
+    button.addEventListener("click", function () {
+        const hidden = input.type === "password";
+        input.type = hidden ? "text" : "password";
+        button.textContent = hidden ? "Hide" : "Show";
+    });
+
+    wrapper.appendChild(button);
+}
+
+addLoginPasswordToggle();
+</script>
 {% endblock %}

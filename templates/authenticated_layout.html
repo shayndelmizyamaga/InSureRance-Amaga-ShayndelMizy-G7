@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-layout">
+    {% with current_page=request.resolver_match.url_name %}
+        {% url 'lesson_list' as lessons_url %}
+        {% if user.role == 'ADMIN' %}
+            {% url 'admin_dashboard' as overview_url %}
+        {% else %}
+            {% url 'user_dashboard' as overview_url %}
+        {% endif %}
+
+        <nav class="sidebar" aria-label="{% if user.role == 'ADMIN' %}Administration navigation{% else %}Learning navigation{% endif %}">
+            <div class="sidebar-heading">{% if user.role == 'ADMIN' %}Administration{% else %}Your space{% endif %}</div>
+
+            <a href="{{ overview_url }}" class="side-link"{% if current_page == 'admin_dashboard' or current_page == 'user_dashboard' %} aria-current="page"{% endif %}>
+                Overview
+            </a>
+
+            {% if lessons_url %}
+                <a href="{{ lessons_url }}" class="side-link"{% if current_page == 'lesson_list' %} aria-current="page"{% elif current_page == 'lesson_detail' %} aria-current="location"{% endif %}>
+                    Insurance Lessons
+                </a>
+            {% endif %}
+
+
+            {% if user.role == 'ADMIN' %}
+                <a href="{% url 'admin_lesson_list' %}"
+                class="side-link"
+                {% if current_page == 'admin_lesson_list' or current_page == 'lesson_create' or current_page == 'lesson_update' or current_page == 'lesson_delete' %}
+                    aria-current="page"
+                {% endif %}>
+                    Manage Lessons
+                </a>
+            {% endif %}
+
+            <a href="{% url 'profile_edit' %}" class="side-link"{% if current_page == 'profile_edit' %} aria-current="page"{% endif %}>
+                My Profile
+            </a>
+
+            {% if user.role == 'ADMIN' and user.is_staff %}
+                <a href="{% url 'admin:index' %}" class="side-link">Django Admin</a>
+            {% endif %}
+        </nav>
+    {% endwith %}
+
+    <div class="dashboard-main">
+        {% block authenticated_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

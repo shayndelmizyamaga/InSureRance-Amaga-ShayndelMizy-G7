@@ -29,3 +29,50 @@ To develop a web-based insurance literacy learning and analytics system that hel
 6. To allow the administrator to search and filter user records, lessons, quizzes, and quiz attempts.
 7. To provide users with an analytics dashboard showing their learning progress, strengths, weak areas, and quiz performance.
 8. To generate summary views for the administrator showing overall user performance, lesson completion, and assessment results.
+
+
+
+## Project Development 2 — Core Feature
+
+### Insurance Lessons with Progress Tracking
+
+InSureRance is a web-based insurance literacy learning system for
+students and young adults.
+
+The core feature allows administrators to create, view, update,
+and delete insurance lessons. Students can browse lessons, read
+educational content, and mark lessons as completed.
+
+Student progress is saved in Supabase PostgreSQL and displayed
+on the student dashboard as completed lesson counts and percentages.
+
+### User Roles
+
+- **Administrator:** Manages insurance lessons through the Admin Dashboard.
+- **Student/Young Adult:** Views lessons and tracks personal learning progress.
+
+### Technologies Used
+
+- Python and Django
+- Django Templates, HTML, and CSS
+- Supabase PostgreSQL
+- Git and GitHub
+
+### Local Setup
+
+1. Clone the repository.
+2. Create and activate a Python virtual environment.
+3. Install dependencies using `pip install -r requirements.txt`.
+4. Create a `.env` file containing `DJANGO_SECRET_KEY` and `DATABASE_URL`.
+5. Run `python manage.py migrate`.
+6. Start the application using `python manage.py runserver`.
+7. Open `http://127.0.0.1:8000/` in a browser.
+
+### Core Feature Workflow
+
+**Administrator:**
+Log in → Admin Dashboard → Manage Lessons → Add/Edit/Delete Lessons
+
+**Student:**
+Log in → Student Dashboard → Insurance Lessons → Read Lesson
+→ Mark as Completed → View Updated Learning Progress

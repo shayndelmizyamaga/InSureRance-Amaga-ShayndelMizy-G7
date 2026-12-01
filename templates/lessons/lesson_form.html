@@ -1,0 +1,79 @@
+
+{% extends "authenticated_layout.html" %}
+
+{% block title %}
+    {% if object %}Edit Lesson{% else %}Add Lesson{% endif %} | InSureRance
+{% endblock %}
+
+{% block authenticated_content %}
+
+<section class="hero">
+    <h1>
+        {% if object %}
+            Edit Insurance Lesson
+        {% else %}
+            Add Insurance Lesson
+        {% endif %}
+    </h1>
+
+    <p>
+        {% if object %}
+            Update the educational content of this lesson.
+        {% else %}
+            Create a new insurance lesson for students.
+        {% endif %}
+    </p>
+</section>
+
+<div class="profile-card" style="margin-top: 20px;">
+    <div class="profile-body">
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <p>
+                <label for="{{ form.title.id_for_label }}">
+                    Lesson Title
+                </label>
+
+                {{ form.title }}
+
+                {% for error in form.title.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </p>
+
+            <p>
+                <label for="{{ form.content.id_for_label }}">
+                    Lesson Content
+                </label>
+
+                {{ form.content }}
+
+                {% for error in form.content.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </p>
+
+            <button type="submit" class="primary-btn">
+                {% if object %}
+                    Save Changes
+                {% else %}
+                    Create Lesson
+                {% endif %}
+            </button>
+
+            <p>
+                <a href="{% url 'admin_lesson_list' %}" class="back-link">
+                    Cancel and return to Manage Lessons
+                </a>
+            </p>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}
