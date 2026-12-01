@@ -62,11 +62,20 @@ class AdminLessonListView(AdminRequiredMixin, ListView):
     ordering = ["id"]
 
 
+
 class LessonCreateView(AdminRequiredMixin, CreateView):
     model = Lesson
     form_class = LessonForm
     template_name = "lessons/lesson_form.html"
     success_url = reverse_lazy("admin_lesson_list")
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        messages.success(
+            self.request,
+            "Insurance lesson created successfully!"
+        )
+        return super().form_valid(form)
 
 
 class LessonUpdateView(AdminRequiredMixin, UpdateView):
