@@ -1,0 +1,35 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} | InSureRance{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-main">
+
+    <p>
+        <a href="{% url 'lesson_list' %}">
+            ← Back to Insurance Lessons
+        </a>
+    </p>
+
+    <div class="feature-card">
+
+        <h1>{{ lesson.title }}</h1>
+
+        <div class="lesson-content">
+            {{ lesson.content|linebreaks }}
+        </div>
+
+        <hr>
+
+        <p>
+            <strong>Created:</strong>
+            {{ lesson.created_at|date:"F d, Y" }}
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}
