@@ -3,6 +3,9 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, UpdateView
+from django.http import JsonResponse
+from django.views.decorators.http import require_GET
+from .models import CustomUser
 
 from .forms import CustomUserCreationForm, ProfileUpdateForm
 
@@ -34,3 +37,15 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
             "Your profile has been updated successfully."
         )
         return super().form_valid(form)
+
+
+@require_GET
+def check_username(request):
+    username = request.GET.get("username", "").strip()
+
+    taken = (
+        CustomUser.objects.filter(username__iexact=username).exists()
+        if username else False
+    )
+
+    return JsonResponse({"taken": taken})
