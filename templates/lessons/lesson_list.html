@@ -1,32 +1,32 @@
 
-{% extends "base.html" %}
+{% extends "authenticated_layout.html" %}
 
 {% block title %}Insurance Lessons | InSureRance{% endblock %}
 
-{% block content %}
+{% block authenticated_content %}
 
-<div class="dashboard-main">
+<div class="lesson-page">
 
-    <h1>Insurance Lessons</h1>
-    <p>Explore insurance topics and learn at your own pace.</p>
+    <header class="hero">
+        <h1>Insurance Lessons</h1>
+        <p>Explore insurance topics and learn at your own pace.</p>
+    </header>
 
     <div class="feature-grid">
         {% for lesson in lessons %}
 
-            <div class="feature-card">
-                <h3>{{ lesson.title }}</h3>
-
-                <p>Learn more about this insurance topic.</p>
+            <article class="feature-card">
+                <h2>{{ lesson.title }}</h2>
 
                 <a href="{% url 'lesson_detail' lesson.pk %}"
                    class="primary-btn">
                     Read Lesson
                 </a>
-            </div>
+            </article>
 
         {% empty %}
 
-            <p>No insurance lessons available yet.</p>
+            <p class="lesson-empty">No insurance lessons available yet.</p>
 
         {% endfor %}
     </div>

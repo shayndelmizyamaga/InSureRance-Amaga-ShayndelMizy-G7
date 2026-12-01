@@ -1,19 +1,17 @@
 
-{% extends "base.html" %}
+{% extends "authenticated_layout.html" %}
 
 {% block title %}{{ lesson.title }} | InSureRance{% endblock %}
 
-{% block content %}
+{% block authenticated_content %}
 
-<div class="dashboard-main">
+<div class="lesson-page lesson-reader">
 
-    <p>
-        <a href="{% url 'lesson_list' %}">
-            ← Back to Insurance Lessons
-        </a>
-    </p>
+    <a href="{% url 'lesson_list' %}" class="back-link">
+        ← Back to Insurance Lessons
+    </a>
 
-    <div class="feature-card">
+    <article class="lesson-article">
 
         <h1>{{ lesson.title }}</h1>
 
@@ -21,14 +19,12 @@
             {{ lesson.content|linebreaks }}
         </div>
 
-        <hr>
-
-        <p>
+        <p class="lesson-meta">
             <strong>Created:</strong>
             {{ lesson.created_at|date:"F d, Y" }}
         </p>
 
-    </div>
+    </article>
 
 </div>
 
