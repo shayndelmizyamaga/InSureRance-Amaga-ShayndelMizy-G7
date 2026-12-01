@@ -9,7 +9,6 @@ from pathlib import Path
 from dotenv import load_dotenv
 import dj_database_url
 
-
 # BASE DIRECTORY
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -88,7 +87,7 @@ DATABASES = {
         env="DATABASE_URL",
         conn_max_age=0,
         conn_health_checks=True,
-        ssl_require=True
+        ssl_require=True,
     )
 }
 
