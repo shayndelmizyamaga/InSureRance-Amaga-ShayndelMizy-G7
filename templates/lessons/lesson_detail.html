@@ -5,7 +5,7 @@
 
 {% block authenticated_content %}
 
-<div class="lesson-page lesson-reader">
+<section class="lesson-page">
 
     <a href="{% url 'lesson_list' %}" class="back-link">
         ← Back to Insurance Lessons
@@ -19,13 +19,35 @@
             {{ lesson.content|linebreaks }}
         </div>
 
-        <p class="lesson-meta">
-            <strong>Created:</strong>
-            {{ lesson.created_at|date:"F d, Y" }}
-        </p>
+        {% if user.role == "USER" %}
+
+            <hr>
+
+            {% if is_completed %}
+
+                <p class="lesson-completed">
+                    ✓ You have completed this lesson!
+                </p>
+
+            {% else %}
+
+                <form method="post"
+                      action="{% url 'mark_lesson_completed' lesson.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="primary-btn">
+                        Mark as Completed
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        {% endif %}
 
     </article>
 
-</div>
+</section>
 
 {% endblock %}

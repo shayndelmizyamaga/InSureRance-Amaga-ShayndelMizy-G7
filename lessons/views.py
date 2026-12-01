@@ -1,9 +1,25 @@
 
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import ListView, DetailView
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse_lazy
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+from django.views.generic import (
+    ListView,
+    DetailView,
+    CreateView,
+    UpdateView,
+    DeleteView,
+)
 
-from .models import Lesson
+from .models import Lesson, LessonProgress
+from .forms import LessonForm
+from django.core.exceptions import PermissionDenied
 
+
+# STUDENT LESSON VIEWS
 
 class LessonListView(LoginRequiredMixin, ListView):
     model = Lesson
@@ -16,3 +32,84 @@ class LessonDetailView(LoginRequiredMixin, DetailView):
     model = Lesson
     template_name = "lessons/lesson_detail.html"
     context_object_name = "lesson"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["is_completed"] = LessonProgress.objects.filter(
+            user=self.request.user,
+            lesson=self.object,
+            completed=True
+        ).exists()
+
+        return context
+
+
+# ADMIN ACCESS CHECK
+
+class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        user = self.request.user
+        return user.is_superuser or user.role == "ADMIN"
+
+
+# ADMIN LESSON MANAGEMENT
+
+class AdminLessonListView(AdminRequiredMixin, ListView):
+    model = Lesson
+    template_name = "lessons/admin_lesson_list.html"
+    context_object_name = "lessons"
+    ordering = ["id"]
+
+
+class LessonCreateView(AdminRequiredMixin, CreateView):
+    model = Lesson
+    form_class = LessonForm
+    template_name = "lessons/lesson_form.html"
+    success_url = reverse_lazy("admin_lesson_list")
+
+
+class LessonUpdateView(AdminRequiredMixin, UpdateView):
+    model = Lesson
+    form_class = LessonForm
+    template_name = "lessons/lesson_form.html"
+    success_url = reverse_lazy("admin_lesson_list")
+
+
+class LessonDeleteView(AdminRequiredMixin, DeleteView):
+    model = Lesson
+    template_name = "lessons/lesson_confirm_delete.html"
+    success_url = reverse_lazy("admin_lesson_list")
+
+
+# STUDENT LESSON PROGRESS
+
+@login_required
+@require_POST
+def mark_lesson_completed(request, pk):
+    if request.user.role != "USER" or request.user.is_superuser:
+        raise PermissionDenied
+
+    lesson = get_object_or_404(Lesson, pk=pk)
+
+    progress, created = LessonProgress.objects.get_or_create(
+        user=request.user,
+        lesson=lesson
+    )
+
+    if not progress.completed:
+        progress.completed = True
+        progress.completed_at = timezone.now()
+        progress.save(update_fields=["completed", "completed_at"])
+
+        messages.success(
+            request,
+            "Lesson marked as completed!"
+        )
+    else:
+        messages.info(
+            request,
+            "You have already completed this lesson."
+        )
+
+    return redirect("lesson_detail", pk=lesson.pk)

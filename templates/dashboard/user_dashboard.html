@@ -23,11 +23,13 @@
                 <small>Your learning space is ready</small>
             </div>
 
+
             <div class="stat-card">
                 <span class="stat-label">Lessons completed</span>
-                <strong>—</strong>
-                <small>Available in a future phase</small>
+                <strong>{{ completed_lessons }} / {{ total_lessons }}</strong>
+                <small>Insurance lessons completed</small>
             </div>
+
 
             <div class="stat-card">
                 <span class="stat-label">Insurance literacy level</span>
@@ -37,6 +39,24 @@
 
         </div>
 
+        <section class="feature-card" style="margin-top: 24px; margin-bottom: 24px;">
+            <h2>My Learning Progress</h2>
+
+            <p>Track your progress as you complete insurance lessons.</p>
+
+            <h3>{{ progress_percentage }}%</h3>
+
+            <div style="width: 100%; height: 14px; background: #e1edf4; border-radius: 20px; overflow: hidden; margin: 15px 0;">
+                <div style="width: {{ progress_percentage }}%; height: 100%; background: #79b3d1;"></div>
+            </div>
+
+            <p>{{ completed_lessons }} of {{ total_lessons }} insurance lessons completed</p>
+
+            <a href="{% url 'lesson_list' %}" class="primary-btn">
+                Continue Learning
+            </a>
+        </section>
+        
         <div class="section-heading">
             <h2>Learning activities</h2>
         </div>

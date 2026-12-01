@@ -23,6 +23,17 @@
                 </a>
             {% endif %}
 
+
+            {% if user.role == 'ADMIN' %}
+                <a href="{% url 'admin_lesson_list' %}"
+                class="side-link"
+                {% if current_page == 'admin_lesson_list' or current_page == 'lesson_create' or current_page == 'lesson_update' or current_page == 'lesson_delete' %}
+                    aria-current="page"
+                {% endif %}>
+                    Manage Lessons
+                </a>
+            {% endif %}
+
             <a href="{% url 'profile_edit' %}" class="side-link"{% if current_page == 'profile_edit' %} aria-current="page"{% endif %}>
                 My Profile
             </a>
