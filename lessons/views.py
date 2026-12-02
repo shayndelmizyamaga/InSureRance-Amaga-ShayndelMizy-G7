@@ -47,10 +47,19 @@ class LessonDetailView(LoginRequiredMixin, DetailView):
 
 # ADMIN ACCESS CHECK
 
+# ADMIN ACCESS CHECK
+
 class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
         user = self.request.user
-        return user.is_superuser or user.role == "ADMIN"
+
+        return (
+            user.is_authenticated
+            and (
+                user.is_superuser
+                or getattr(user, "role", None) == "ADMIN"
+            )
+        )
 
 
 # ADMIN LESSON MANAGEMENT
