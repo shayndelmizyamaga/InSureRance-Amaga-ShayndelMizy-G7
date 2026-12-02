@@ -29,3 +29,7 @@ urlpatterns = [
 
     path("", include("dashboard.urls")),
 ]
+
+# Custom error handlers for PD3 hardening
+handler404 = "insurerance.views.custom_404"
+handler500 = "insurerance.views.custom_500"
