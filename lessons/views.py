@@ -63,6 +63,7 @@ class AdminLessonListView(AdminRequiredMixin, ListView):
 
 
 
+
 class LessonCreateView(AdminRequiredMixin, CreateView):
     model = Lesson
     form_class = LessonForm
@@ -77,12 +78,33 @@ class LessonCreateView(AdminRequiredMixin, CreateView):
         )
         return super().form_valid(form)
 
+    def form_invalid(self, form):
+        messages.error(
+            self.request,
+            "Please correct the errors in the lesson form."
+        )
+        return super().form_invalid(form)
+
 
 class LessonUpdateView(AdminRequiredMixin, UpdateView):
     model = Lesson
     form_class = LessonForm
     template_name = "lessons/lesson_form.html"
     success_url = reverse_lazy("admin_lesson_list")
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Insurance lesson updated successfully!"
+        )
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        messages.error(
+            self.request,
+            "Please correct the errors in the lesson form."
+        )
+        return super().form_invalid(form)
 
 
 class LessonDeleteView(AdminRequiredMixin, DeleteView):
