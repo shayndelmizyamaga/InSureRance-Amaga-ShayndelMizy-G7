@@ -47,10 +47,19 @@ class LessonDetailView(LoginRequiredMixin, DetailView):
 
 # ADMIN ACCESS CHECK
 
+# ADMIN ACCESS CHECK
+
 class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
         user = self.request.user
-        return user.is_superuser or user.role == "ADMIN"
+
+        return (
+            user.is_authenticated
+            and (
+                user.is_superuser
+                or getattr(user, "role", None) == "ADMIN"
+            )
+        )
 
 
 # ADMIN LESSON MANAGEMENT
@@ -107,10 +116,21 @@ class LessonUpdateView(AdminRequiredMixin, UpdateView):
         return super().form_invalid(form)
 
 
+
 class LessonDeleteView(AdminRequiredMixin, DeleteView):
     model = Lesson
     template_name = "lessons/lesson_confirm_delete.html"
     success_url = reverse_lazy("admin_lesson_list")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        messages.success(
+            self.request,
+            "Insurance lesson deleted successfully!"
+        )
+
+        return response
 
 
 # STUDENT LESSON PROGRESS
