@@ -17,6 +17,8 @@ from django.views.generic import (
 from .models import Lesson, LessonProgress
 from .forms import LessonForm
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.db.models import Prefetch
 
 
 # STUDENT LESSON VIEWS
@@ -69,6 +71,9 @@ class AdminLessonListView(AdminRequiredMixin, ListView):
     template_name = "lessons/admin_lesson_list.html"
     context_object_name = "lessons"
     ordering = ["id"]
+
+    def get_queryset(self):
+        return Lesson.objects.select_related("created_by").order_by("id")
 
 
 
@@ -134,25 +139,34 @@ class LessonDeleteView(AdminRequiredMixin, DeleteView):
 
 
 # STUDENT LESSON PROGRESS
-
 @login_required
 @require_POST
 def mark_lesson_completed(request, pk):
-    if request.user.role != "USER" or request.user.is_superuser:
+    if request.user.is_superuser or request.user.role != "USER":
         raise PermissionDenied
 
     lesson = get_object_or_404(Lesson, pk=pk)
 
-    progress, created = LessonProgress.objects.get_or_create(
-        user=request.user,
-        lesson=lesson
-    )
+    with transaction.atomic():
+        progress, created = LessonProgress.objects.get_or_create(
+            user=request.user,
+            lesson=lesson,
+            defaults={
+                "completed": True,
+                "completed_at": timezone.now(),
+            }
+        )
 
-    if not progress.completed:
-        progress.completed = True
-        progress.completed_at = timezone.now()
-        progress.save(update_fields=["completed", "completed_at"])
+        newly_completed = created or not progress.completed
 
+        if not created and not progress.completed:
+            progress.completed = True
+            progress.completed_at = timezone.now()
+            progress.save(
+                update_fields=["completed", "completed_at"]
+            )
+
+    if newly_completed:
         messages.success(
             request,
             "Lesson marked as completed!"
