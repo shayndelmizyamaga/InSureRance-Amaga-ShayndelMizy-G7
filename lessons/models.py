@@ -22,6 +22,7 @@ class Lesson(models.Model):
         return self.title
 
 
+
 class LessonProgress(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -34,6 +35,7 @@ class LessonProgress(models.Model):
     )
 
     completed = models.BooleanField(default=False)
+
     completed_at = models.DateTimeField(
         null=True,
         blank=True
@@ -44,7 +46,14 @@ class LessonProgress(models.Model):
             models.UniqueConstraint(
                 fields=["user", "lesson"],
                 name="unique_user_lesson_progress"
-            )
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(completed=True, completed_at__isnull=False)
+                    | models.Q(completed=False, completed_at__isnull=True)
+                ),
+                name="valid_lesson_completion_state"
+            ),
         ]
 
     def __str__(self):

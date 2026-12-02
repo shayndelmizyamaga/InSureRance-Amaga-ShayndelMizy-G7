@@ -12,6 +12,7 @@ class LessonForm(forms.ModelForm):
             "title": forms.TextInput(
                 attrs={
                     "placeholder": "Enter lesson title",
+                    "maxlength": "200",
                 }
             ),
             "content": forms.Textarea(
@@ -23,17 +24,22 @@ class LessonForm(forms.ModelForm):
         }
 
     def clean_title(self):
-        title = self.cleaned_data["title"].strip()
+        title = (self.cleaned_data.get("title") or "").strip()
 
         if not title:
             raise forms.ValidationError(
                 "Lesson title is required."
             )
 
+        if len(title) > 200:
+            raise forms.ValidationError(
+                "Lesson title must not exceed 200 characters."
+            )
+
         return title
 
     def clean_content(self):
-        content = self.cleaned_data["content"].strip()
+        content = (self.cleaned_data.get("content") or "").strip()
 
         if not content:
             raise forms.ValidationError(
