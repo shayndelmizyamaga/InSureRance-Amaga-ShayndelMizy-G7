@@ -76,3 +76,21 @@ Log in → Admin Dashboard → Manage Lessons → Add/Edit/Delete Lessons
 **Student:**
 Log in → Student Dashboard → Insurance Lessons → Read Lesson
 → Mark as Completed → View Updated Learning Progress
+
+
+## Automated Tests
+
+Activate the virtual environment and install dependencies:
+
+    py -m pip install -r requirements.txt
+
+Set up your private .env with the required Django and PostgreSQL settings.
+
+Run the automated tests:
+
+    py manage.py test
+
+Tests cover lesson validation, authentication, role-based access,
+lesson progress ownership, duplicate prevention, and invalid requests.
+
+Django uses a separate test database for its automated tests.
