@@ -44,6 +44,15 @@
 
             {% endif %}
 
+            {% if activities %}
+                <h2>Practice what you learned</h2>
+                <ul>
+                    {% for activity in activities %}
+                        <li><a href="{% url 'take_quiz' activity.pk 'practice' %}">{{ activity.title }}</a> ({{ activity.get_kind_display }})</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
         {% endif %}
 
     </article>

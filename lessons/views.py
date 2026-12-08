@@ -43,6 +43,8 @@ class LessonDetailView(LoginRequiredMixin, DetailView):
             lesson=self.object,
             completed=True
         ).exists()
+        if self.request.user.role == "USER" and not self.request.user.is_superuser:
+            context["activities"] = self.object.quizzes.filter(questions__isnull=False).distinct()
 
         return context
 

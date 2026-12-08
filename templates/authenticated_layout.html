@@ -34,6 +34,16 @@
                 </a>
             {% endif %}
 
+            {% if user.role == 'ADMIN' or user.is_superuser %}
+                <a href="{% url 'manage_assessments' %}" class="side-link"{% if current_page == 'manage_assessments' or current_page == 'assessment_create' or current_page == 'assessment_update' %} aria-current="page"{% endif %}>
+                    Manage Assessments
+                </a>
+            {% else %}
+                <a href="{% url 'assessment_list' %}" class="side-link"{% if current_page == 'assessment_list' or current_page == 'take_quiz' or current_page == 'quiz_result' %} aria-current="page"{% endif %}>
+                    Assessments
+                </a>
+            {% endif %}
+
             <a href="{% url 'profile_edit' %}" class="side-link"{% if current_page == 'profile_edit' %} aria-current="page"{% endif %}>
                 My Profile
             </a>
