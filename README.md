@@ -22,7 +22,7 @@ To develop a web-based insurance literacy learning and analytics system that hel
 
 # Specific Objectives
 1. To allow users to create and manage their accounts and personal profiles.
-2. To allow the administrator to create, view, update, and manage insurance topics, lessons, quizzes, questions, scenarios, resources, and badges.
+2. To allow the administrator to manage insurance lessons, quizzes, questions, and scenarios.
 3. To record users' quiz attempts, scores, completed lessons, and assessment results in a relational database.
 4. To provide insurance learning activities such as quizzes, scenario-based learning, an Insurance Personality Quiz, and a Scam Checker.
 5. To calculate and display the user's Insurance Literacy Level based on completed quiz results.
@@ -48,26 +48,30 @@ on the student dashboard as completed lesson counts and percentages.
 
 ## Learning tools and analytics
 
+- **Insurance Lessons** includes nine starter topics on a fresh database. When
+  upgrading an existing catalog, the migration adds missing starter lessons up to
+  nine total, skips matching titles, and preserves lesson content and progress.
 - **Assessments** connects multiple-choice quizzes and scenarios to lessons.
   Administrators use **Manage Assessments** to add questions, choices, and
-  explanations. Students receive a saved score and answer feedback.
+  explanations. Students receive a saved score and answer feedback. Each activity
+  or pre/post stage saves one attempt per student.
 - **Pre-test and post-test** share a starter knowledge check and appear on the
   dashboard once submitted. The post-test opens after the pre-test. Once the
   first student submits either test, its questions are locked so scores remain comparable.
 - **Insurance Profile Quiz** saves each student's latest educational result.
   **Scam Checker** counts selected warning signs and displays a risk level.
-- **Insurance Corner** starts with insurance basics, common coverage types, and
-  official Philippine Insurance Commission links. Administrators can publish,
-  edit, or hide resources in **Manage Insurance Corner**.
-- Students earn 10 points for each completed lesson and 5 points for each
-  distinct assessment submission. Badges are based on saved milestones.
-  Each activity or pre/post stage saves one attempt per student.
+- **Insurance Corner** provides read-only guides to insurance basics, common
+  coverage types, and official Philippine Insurance Commission resources.
 - Student and admin dashboards show lesson completion and assessment results.
   Average quiz scores give each attempt equal weight. The admin lesson completion
   rate divides completed lessons by the number of possible student–lesson completions.
 
 Run `python manage.py migrate` to add the assessment, profile, and resource tables
 and starter content. Existing accounts, lessons, and progress are retained.
+
+The starter lessons use general concepts from the [NAIC consumer guide](https://content.naic.org/consumer/how-does-insurance-work)
+and refer students to the [Philippine Insurance Commission](https://site.insurance.gov.ph/faqs/)
+for local consumer information.
 
 ### User Roles
 
@@ -117,3 +121,8 @@ Tests cover lesson validation, authentication, role-based access,
 lesson progress ownership, duplicate prevention, and invalid requests.
 
 Django uses a separate test database for its automated tests.
+
+## Future Enhancements
+
+- Badges, reward points, and achievement mechanics. PD4 tracks lesson
+  completion and assessment results.

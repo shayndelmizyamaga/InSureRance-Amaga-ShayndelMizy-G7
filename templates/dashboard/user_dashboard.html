@@ -37,7 +37,7 @@
     {% endif %}
 </section>
 
-<div class="section-heading"><h2>Assessment progress and rewards</h2></div>
+<div class="section-heading"><h2>Pre-test and post-test</h2></div>
 <div class="stats-grid">
     <div class="stat-card">
         <span class="stat-label">Pre-test score</span>
@@ -47,22 +47,7 @@
         <span class="stat-label">Post-test score</span>
         <strong>{% if post_score != None %}{{ post_score|floatformat:1 }}%{% else %}Awaiting post-test{% endif %}</strong>
     </div>
-    <div class="stat-card">
-        <span class="stat-label">Learning points</span>
-        <strong>{{ points }}</strong>
-        <small>10 per completed lesson and 5 per assessment</small>
-    </div>
 </div>
-<section class="feature-card activity-panel">
-    <h2>My badges</h2>
-    {% if badges %}
-        <ul class="result-list">
-            {% for badge in badges %}<li>{{ badge }}</li>{% endfor %}
-        </ul>
-    {% else %}
-        <p>Finish a lesson or submit an assessment to earn your first badge.</p>
-    {% endif %}
-</section>
 
 <div class="section-heading"><h2>Learning activities</h2></div>
 <div class="feature-grid">

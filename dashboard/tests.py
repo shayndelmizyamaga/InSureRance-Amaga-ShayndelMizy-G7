@@ -12,8 +12,9 @@ class DashboardAnalyticsTests(TestCase):
         cls.student = CustomUser.objects.create_user("student", email="student@example.test")
         cls.other = CustomUser.objects.create_user("other", email="other@example.test")
         cls.lesson = Lesson.objects.create(title="A lesson", content="Lesson text")
+        cls.lesson_count = Lesson.objects.count()
 
-    def test_student_progress_points_and_unweighted_average(self):
+    def test_student_progress_and_unweighted_average(self):
         self.client.force_login(self.student)
         dashboard = reverse("user_dashboard")
         self.assertContains(self.client.get(dashboard), "No results yet")
@@ -28,13 +29,15 @@ class DashboardAnalyticsTests(TestCase):
         self.add_attempt(self.other, check, "pre", 4, 4)
 
         response = self.client.get(dashboard)
-        self.assertEqual(response.context["progress_percentage"], 100)
+        self.assertEqual(response.context["completed_lessons"], 1)
+        self.assertEqual(response.context["total_lessons"], self.lesson_count)
+        self.assertEqual(response.context["progress_percentage"], round(100 / self.lesson_count))
         self.assertEqual(response.context["quiz_count"], 3)
         self.assertAlmostEqual(response.context["average_score"], 58.3333, places=3)
         self.assertEqual(response.context["pre_score"], 0)
         self.assertEqual(response.context["post_score"], 75)
-        self.assertEqual(response.context["points"], 25)
-        self.assertContains(response, "Pre-test and Post-test Complete")
+        self.assertNotContains(response, "Learning points")
+        self.assertNotContains(response, "My badges")
 
     def test_admin_stats_use_student_data_and_possible_lesson_completions(self):
         self.client.force_login(self.student)
@@ -47,11 +50,14 @@ class DashboardAnalyticsTests(TestCase):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("admin_dashboard"))
         self.assertEqual(response.context["user_count"], 2)
-        self.assertEqual(response.context["total_lessons"], 1)
+        self.assertEqual(response.context["total_lessons"], self.lesson_count)
         self.assertEqual(response.context["quiz_count"], 2)
         self.assertEqual(response.context["average_score"], 62.5)
-        self.assertEqual(response.context["progress_percentage"], 50)
+        self.assertEqual(response.context["possible_completions"], 2 * self.lesson_count)
+        self.assertEqual(response.context["progress_percentage"], round(100 / (2 * self.lesson_count)))
         self.assertIsNone(response.context["post_score"])
+        self.assertContains(response, reverse("insurance_corner"))
+        self.assertNotContains(response, reverse("manage_resources"))
 
     def test_superuser_can_open_admin_dashboard_with_default_role(self):
         superuser = CustomUser.objects.create_user(

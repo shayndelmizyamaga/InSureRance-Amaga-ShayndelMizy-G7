@@ -18,6 +18,8 @@ class InsuranceCornerTests(TestCase):
         self.assertContains(self.client.get(corner_url), "Insurance Commission consumer FAQs")
         self.assertEqual(self.client.post(create_url).status_code, 403)
         self.client.force_login(admin)
+        self.assertEqual(self.client.post(corner_url).status_code, 405)
+        self.assertNotContains(self.client.get(corner_url), create_url)
         data = {
             "title": "Sample guide", "category": "links", "content": "Read the guide.",
             "url": "https://example.test/guide", "is_published": "on",

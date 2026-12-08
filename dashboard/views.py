@@ -48,9 +48,6 @@ class UserDashboardView(
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        # EXISTING ACCOUNT STATISTICS
-        context["member_count"] = CustomUser.objects.count()
-
         # STUDENT LEARNING PROGRESS
         total_lessons = Lesson.objects.count()
 
@@ -67,16 +64,7 @@ class UserDashboardView(
         context["total_lessons"] = total_lessons
         context["completed_lessons"] = completed_lessons
         context["progress_percentage"] = progress_percentage
-        stats = assessment_stats(QuizAttempt.objects.filter(user=self.request.user))
-        context.update(stats)
-        context["points"] = 10 * completed_lessons + 5 * stats["quiz_count"]
-        context["badges"] = [
-            label for earned, label in (
-                (completed_lessons > 0, "First Lesson"),
-                (stats["quiz_count"] > 0, "First Assessment"),
-                (stats["pre_score"] is not None and stats["post_score"] is not None, "Pre-test and Post-test Complete"),
-            ) if earned
-        ]
+        context.update(assessment_stats(QuizAttempt.objects.filter(user=self.request.user)))
 
         return context
 
