@@ -19,7 +19,7 @@
             {{ lesson.content|linebreaks }}
         </div>
 
-        {% if user.role == "USER" %}
+        {% if user.role == "USER" and not user.is_superuser %}
 
             <hr>
 

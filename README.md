@@ -46,6 +46,29 @@ educational content, and mark lessons as completed.
 Student progress is saved in Supabase PostgreSQL and displayed
 on the student dashboard as completed lesson counts and percentages.
 
+## Learning tools and analytics
+
+- **Assessments** connects multiple-choice quizzes and scenarios to lessons.
+  Administrators use **Manage Assessments** to add questions, choices, and
+  explanations. Students receive a saved score and answer feedback.
+- **Pre-test and post-test** share a starter knowledge check and appear on the
+  dashboard once submitted. The post-test opens after the pre-test. Once the
+  first student submits either test, its questions are locked so scores remain comparable.
+- **Insurance Profile Quiz** saves each student's latest educational result.
+  **Scam Checker** counts selected warning signs and displays a risk level.
+- **Insurance Corner** starts with insurance basics, common coverage types, and
+  official Philippine Insurance Commission links. Administrators can publish,
+  edit, or hide resources in **Manage Insurance Corner**.
+- Students earn 10 points for each completed lesson and 5 points for each
+  distinct assessment submission. Badges are based on saved milestones.
+  Each activity or pre/post stage saves one attempt per student.
+- Student and admin dashboards show lesson completion and assessment results.
+  Average quiz scores give each attempt equal weight. The admin lesson completion
+  rate divides completed lessons by the number of possible student–lesson completions.
+
+Run `python manage.py migrate` to add the assessment, profile, and resource tables
+and starter content. Existing accounts, lessons, and progress are retained.
+
 ### User Roles
 
 - **Administrator:** Manages insurance lessons through the Admin Dashboard.
