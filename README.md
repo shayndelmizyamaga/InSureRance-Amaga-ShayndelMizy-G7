@@ -107,10 +107,38 @@ show pending scores until students submit assessments.
 1. Clone the repository.
 2. Create and activate a Python virtual environment.
 3. Install dependencies using `pip install -r requirements.txt`.
-4. Create a `.env` file containing `DJANGO_SECRET_KEY` and `DATABASE_URL`.
+4. Create a `.env` file containing `DJANGO_SECRET_KEY`, `DATABASE_URL`, and `DEBUG=True` for local HTTP.
 5. Run `python manage.py migrate`.
 6. Start the application using `python manage.py runserver`.
 7. Open `http://127.0.0.1:8000/` in a browser.
+
+### Render configuration
+
+Use a Python 3.14 web service. Set these values in the Render environment:
+
+| Variable | Value |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | A generated production secret key. |
+| `DATABASE_URL` | The existing Supabase PostgreSQL connection URL. Use the session pooler if the service connects over IPv4. |
+| `DEBUG` | `False` |
+| `ALLOWED_HOSTS` | The Render hostname and any custom hostnames, comma-separated and without schemes. |
+| `CSRF_TRUSTED_ORIGINS` | The corresponding HTTPS origins, comma-separated, such as `https://your-service.onrender.com`. |
+
+Build command:
+
+```sh
+pip install -r requirements.txt && python manage.py collectstatic --noinput
+```
+
+Start command:
+
+```sh
+gunicorn insurerance.wsgi:application
+```
+
+Run `python manage.py migrate --check` against the configured database to verify
+its migration state. The build and start commands leave the database schema
+unchanged. Production email delivery is unconfigured.
 
 ### Core Feature Workflow
 
