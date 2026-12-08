@@ -17,7 +17,6 @@ class DashboardAnalyticsTests(TestCase):
     def test_student_progress_and_unweighted_average(self):
         self.client.force_login(self.student)
         dashboard = reverse("user_dashboard")
-        self.assertContains(self.client.get(dashboard), "No results yet")
         complete = reverse("mark_lesson_completed", args=[self.lesson.pk])
         self.client.post(complete)
         self.client.post(complete)
@@ -38,6 +37,35 @@ class DashboardAnalyticsTests(TestCase):
         self.assertEqual(response.context["post_score"], 75)
         self.assertNotContains(response, "Learning points")
         self.assertNotContains(response, "My badges")
+
+    def test_dashboards_show_pending_scores_without_attempts(self):
+        for user, dashboard in (
+            (self.student, "user_dashboard"),
+            (self.admin, "admin_dashboard"),
+        ):
+            with self.subTest(dashboard=dashboard):
+                self.client.force_login(user)
+                response = self.client.get(reverse(dashboard))
+                self.assertContains(response, "No results yet")
+                self.assertEqual(response.context["quiz_count"], 0)
+                for key in ("average_score", "pre_score", "post_score"):
+                    self.assertIsNone(response.context[key])
+
+    def test_zero_percent_is_a_result_on_both_dashboards(self):
+        check = Quiz.objects.get(kind=Quiz.Kind.CHECK)
+        self.add_attempt(self.student, check, "pre", 0, 4)
+        for user, dashboard in (
+            (self.student, "user_dashboard"),
+            (self.admin, "admin_dashboard"),
+        ):
+            with self.subTest(dashboard=dashboard):
+                self.client.force_login(user)
+                response = self.client.get(reverse(dashboard))
+                self.assertContains(response, "0.0%")
+                self.assertNotContains(response, "No results yet")
+                self.assertEqual(response.context["average_score"], 0)
+                self.assertEqual(response.context["pre_score"], 0)
+                self.assertIsNone(response.context["post_score"])
 
     def test_admin_stats_use_student_data_and_possible_lesson_completions(self):
         self.client.force_login(self.student)

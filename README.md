@@ -66,12 +66,29 @@ on the student dashboard as completed lesson counts and percentages.
   Average quiz scores give each attempt equal weight. The admin lesson completion
   rate divides completed lessons by the number of possible student–lesson completions.
 
-Run `python manage.py migrate` to add the assessment, profile, and resource tables
-and starter content. Existing accounts, lessons, and progress are retained.
-
 The starter lessons use general concepts from the [NAIC consumer guide](https://content.naic.org/consumer/how-does-insurance-work)
 and refer students to the [Philippine Insurance Commission](https://site.insurance.gov.ph/faqs/)
 for local consumer information.
+
+### Upgrading a PD3 database
+
+From `feature/remaining-functionalities`, review the pending work with
+`python manage.py migrate --plan`. A database at PD3 should show these migrations:
+
+| Migration | Effect |
+| --- | --- |
+| `accounts.0002_insuranceprofile` | Creates the insurance profile results table. |
+| `lessons.0004_learning_assessments` | Creates quizzes, questions, and attempts, including the table queried by both dashboards. |
+| `lessons.0005_add_knowledge_check` | Adds the shared pre-test and post-test questions. |
+| `lessons.0006_insuranceresource` | Creates the Insurance Corner resource table. |
+| `lessons.0007_add_insurance_corner_resources` | Adds starter guides and links. |
+| `lessons.0008_add_starter_lessons` | Adds missing starter lessons up to nine total. |
+
+Take a database backup before the upgrade, run `python manage.py migrate` once,
+and verify with `python manage.py migrate --check`. Apply the migrations before
+opening the PD4 dashboards. Use forward migrations so Django creates the tables
+and constraints. The new tables start with zero quiz attempts. Both dashboards
+show pending scores until students submit assessments.
 
 ### User Roles
 
