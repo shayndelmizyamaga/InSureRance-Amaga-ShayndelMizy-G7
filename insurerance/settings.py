@@ -6,8 +6,10 @@ Insurance Literacy Learning and Analytics System.
 
 import os
 from pathlib import Path
-from dotenv import load_dotenv
+
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # BASE DIRECTORY
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,7 +23,7 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 # Development only; disable for production.
-DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+DEBUG = os.getenv("DEBUG", "False").strip().lower() == "true"
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -31,6 +33,20 @@ ALLOWED_HOSTS = [
     ).split(",")
     if host.strip()
 ]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+if not DEBUG:
+    # Render terminates TLS before forwarding the request to Gunicorn.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
 
 # APPLICATIONS
 INSTALLED_APPS = [
@@ -50,6 +66,7 @@ INSTALLED_APPS = [
 # MIDDLEWARE
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -85,19 +102,21 @@ WSGI_APPLICATION = "insurerance.wsgi.application"
 
 
 # DATABASE
-# SQLite is temporary for local development.
-# PostgreSQL will be used for the final IM2 project.
+database_url = os.getenv("DATABASE_URL")
+if not database_url:
+    raise ImproperlyConfigured("Set DATABASE_URL to the database connection URL.")
 
-DATABASES = {
-    "default": dj_database_url.config(
-        env="DATABASE_URL",
-        conn_max_age=0,
-        conn_health_checks=True,
-        ssl_require=True,
-    )
-}
+database = dj_database_url.parse(database_url, conn_health_checks=True)
+is_postgresql = database["ENGINE"] == "django.db.backends.postgresql"
+if not DEBUG and not is_postgresql:
+    raise ImproperlyConfigured("Production DATABASE_URL must point to PostgreSQL.")
+if is_postgresql:
+    options = database.setdefault("OPTIONS", {})
+    sslmode = options.setdefault("sslmode", "require")
+    if not DEBUG and sslmode not in {"require", "verify-ca", "verify-full"}:
+        raise ImproperlyConfigured("Production PostgreSQL connections must require TLS.")
 
-
+DATABASES = {"default": database}
 
 # CUSTOM USER MODEL
 AUTH_USER_MODEL = "accounts.CustomUser"
@@ -136,8 +155,19 @@ USE_TZ = True
 
 
 # STATIC FILES
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": (
+            "django.contrib.staticfiles.storage.StaticFilesStorage"
+            if DEBUG
+            else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        ),
+    },
+}
 
 
 # DEFAULT PRIMARY KEY
@@ -145,5 +175,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 # EMAIL SETTINGS
-# Email messages are displayed in the terminal during development.
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Keep development email in the terminal and reset links out of production logs.
+EMAIL_BACKEND = (
+    "django.core.mail.backends.console.EmailBackend"
+    if DEBUG
+    else "django.core.mail.backends.dummy.EmailBackend"
+)
