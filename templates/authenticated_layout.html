@@ -38,11 +38,24 @@
                 <a href="{% url 'manage_assessments' %}" class="side-link"{% if current_page == 'manage_assessments' or current_page == 'assessment_create' or current_page == 'assessment_update' %} aria-current="page"{% endif %}>
                     Manage Assessments
                 </a>
+                <a href="{% url 'manage_resources' %}" class="side-link"{% if current_page == 'manage_resources' or current_page == 'resource_create' or current_page == 'resource_update' %} aria-current="page"{% endif %}>
+                    Manage Insurance Corner
+                </a>
             {% else %}
                 <a href="{% url 'assessment_list' %}" class="side-link"{% if current_page == 'assessment_list' or current_page == 'take_quiz' or current_page == 'quiz_result' %} aria-current="page"{% endif %}>
                     Assessments
                 </a>
+                <a href="{% url 'insurance_profile' %}" class="side-link"{% if current_page == 'insurance_profile' %} aria-current="page"{% endif %}>
+                    Insurance Profile Quiz
+                </a>
+                <a href="{% url 'scam_checker' %}" class="side-link"{% if current_page == 'scam_checker' %} aria-current="page"{% endif %}>
+                    Scam Checker
+                </a>
             {% endif %}
+
+            <a href="{% url 'insurance_corner' %}" class="side-link"{% if current_page == 'insurance_corner' %} aria-current="page"{% endif %}>
+                Insurance Corner
+            </a>
 
             <a href="{% url 'profile_edit' %}" class="side-link"{% if current_page == 'profile_edit' %} aria-current="page"{% endif %}>
                 My Profile

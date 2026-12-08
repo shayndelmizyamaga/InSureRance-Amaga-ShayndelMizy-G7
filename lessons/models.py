@@ -1,5 +1,6 @@
 
 from django.conf import settings
+from django.core.validators import URLValidator
 from django.db import models
 
 
@@ -158,3 +159,24 @@ class QuizAttempt(models.Model):
     @property
     def percentage(self):
         return round(100 * self.correct_count / self.question_count, 1)
+
+
+class InsuranceResource(models.Model):
+    class Category(models.TextChoices):
+        BASICS = "basics", "Insurance basics"
+        TYPES = "types", "Common insurance types"
+        LINKS = "links", "Helpful links"
+
+    title = models.CharField(max_length=160)
+    category = models.CharField(max_length=10, choices=Category)
+    content = models.TextField(max_length=4000)
+    url = models.URLField(
+        "Resource link", blank=True, validators=[URLValidator(schemes=["http", "https"])]
+    )
+    is_published = models.BooleanField("Show in Insurance Corner", default=True)
+
+    class Meta:
+        ordering = ["title", "pk"]
+
+    def __str__(self):
+        return self.title

@@ -1,6 +1,8 @@
 
 from django.urls import path
 
+from .scam_checker import scam_checker
+
 from .views import (
     DashboardRedirectView,
     UserDashboardView,
@@ -8,6 +10,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("scam-checker/", scam_checker, name="scam_checker"),
     path(
         "",
         DashboardRedirectView.as_view(),

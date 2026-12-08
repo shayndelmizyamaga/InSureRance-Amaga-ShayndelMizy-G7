@@ -1,0 +1,27 @@
+{% extends "authenticated_layout.html" %}
+
+{% block title %}Manage Insurance Corner | InSureRance{% endblock %}
+
+{% block authenticated_content %}
+<section class="hero">
+    <h1>Manage Insurance Corner</h1>
+    <p>Add, update, or hide the information and links students see.</p>
+</section>
+
+<div class="activity-panel">
+    <a href="{% url 'resource_create' %}" class="primary-btn">Add resource</a>
+    <a href="{% url 'insurance_corner' %}" class="back-link">View Insurance Corner</a>
+</div>
+
+<div class="feature-grid">
+    {% for resource in resources %}
+        <article class="feature-card">
+            <h3>{{ resource.title }}</h3>
+            <p>{{ resource.get_category_display }} · {% if resource.is_published %}Published{% else %}Hidden{% endif %}</p>
+            <a href="{% url 'resource_update' resource.pk %}" class="primary-btn">Edit resource</a>
+        </article>
+    {% empty %}
+        <p class="lesson-empty">No resources have been added yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
