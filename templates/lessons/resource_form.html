@@ -1,0 +1,19 @@
+{% extends "authenticated_layout.html" %}
+
+{% block title %}Insurance Corner Resource | InSureRance{% endblock %}
+
+{% block authenticated_content %}
+<a href="{% url 'manage_resources' %}" class="back-link">Back to Manage Insurance Corner</a>
+<section class="profile-card">
+    <header class="hero">
+        <h1>{% if object %}Edit resource{% else %}Add resource{% endif %}</h1>
+    </header>
+    <div class="profile-body">
+        <form method="post" class="learning-form">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button class="primary-btn" type="submit">Save resource</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
