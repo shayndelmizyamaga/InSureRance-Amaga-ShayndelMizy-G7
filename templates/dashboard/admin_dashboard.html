@@ -1,80 +1,75 @@
-
 {% extends "authenticated_layout.html" %}
 
 {% block title %}Administration | InSureRance{% endblock %}
 
 {% block authenticated_content %}
+<section class="hero">
+    <h1>Administration overview</h1>
+    <p>Welcome back, {{ user.first_name|default:user.username }}.</p>
+</section>
 
-        <section class="hero">
-            <h1>Administration overview</h1>
-            <p>Welcome back, {{ user.first_name|default:user.username }}.</p>
-        </section>
+<div class="section-heading"><h2>Platform statistics</h2></div>
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Total accounts</span>
+        <strong>{{ member_count }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Registered students</span>
+        <strong>{{ user_count }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Total lessons</span>
+        <strong>{{ total_lessons }}</strong>
+    </div>
+</div>
 
-        <div class="section-heading">
-            <h2>Platform statistics</h2>
-        </div>
+<section class="feature-card activity-panel">
+    <h2>Lesson completion rate</h2>
+    {% if possible_completions %}
+        <p>{{ progress_percentage }}% complete across registered students</p>
+        <progress class="learning-progress" value="{{ progress_percentage }}" max="100" aria-label="Overall lesson completion"></progress>
+        <p>{{ completed_enrollments }} of {{ possible_completions }} possible lesson completions</p>
+    {% else %}
+        <p>The completion rate will appear once there are students and lessons.</p>
+    {% endif %}
+</section>
 
-        <div class="stats-grid">
+<div class="section-heading"><h2>Assessment results</h2></div>
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Quiz attempts</span>
+        <strong>{{ quiz_count }}</strong>
+        <small>Includes scenarios and pre/post tests</small>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Average quiz score</span>
+        <strong>{% if quiz_count %}{{ average_score|floatformat:1 }}%{% else %}No results yet{% endif %}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Average pre-test and post-test scores</span>
+        {% if pre_score != None or post_score != None %}
+            <strong>{% if pre_score != None %}{{ pre_score|floatformat:1 }}%{% else %}Pending{% endif %} / {% if post_score != None %}{{ post_score|floatformat:1 }}%{% else %}Pending{% endif %}</strong>
+            <small>Each average uses the submissions for that test</small>
+        {% else %}
+            <strong>No results yet</strong>
+        {% endif %}
+    </div>
+</div>
 
-            <div class="stat-card">
-                <span class="stat-label">Total accounts</span>
-                <strong>{{ member_count }}</strong>
-                <small>Registered accounts</small>
-            </div>
-
-            <div class="stat-card">
-                <span class="stat-label">Registered users</span>
-                <strong>{{ user_count }}</strong>
-                <small>Accounts with User role</small>
-            </div>
-
-            <div class="stat-card">
-                <span class="stat-label">Content analytics</span>
-                <strong>Pending</strong>
-                <small>Available in a future phase</small>
-            </div>
-
-        </div>
-
-        <div class="section-heading">
-            <h2>Upcoming management tools</h2>
-        </div>
-
-        <div class="feature-grid">
-
-            <article class="feature-card">
-                <h3>Lessons & Topics</h3>
-
-                <p>
-                    Organize insurance topics and manage
-                    educational lessons.
-                </p>
-
-                <span class="coming-soon">Coming Soon</span>
-            </article>
-
-            <article class="feature-card">
-                <h3>Quizzes & Activities</h3>
-
-                <p>
-                    Prepare assessments, scenarios,
-                    and predefined learning activities.
-                </p>
-
-                <span class="coming-soon">Coming Soon</span>
-            </article>
-
-            <article class="feature-card">
-                <h3>Learning Analytics</h3>
-
-                <p>
-                    Review overall quiz results and learning
-                    progress when available.
-                </p>
-
-                <span class="coming-soon">Coming Soon</span>
-            </article>
-
-        </div>
-
+<div class="section-heading"><h2>Learning content</h2></div>
+<div class="feature-grid">
+    <article class="feature-card">
+        <h3>Insurance Lessons</h3>
+        <a href="{% url 'admin_lesson_list' %}" class="primary-btn">Manage lessons</a>
+    </article>
+    <article class="feature-card">
+        <h3>Assessments</h3>
+        <a href="{% url 'manage_assessments' %}" class="primary-btn">Manage assessments</a>
+    </article>
+    <article class="feature-card">
+        <h3>Insurance Corner</h3>
+        <a href="{% url 'insurance_corner' %}" class="primary-btn">Browse resources</a>
+    </article>
+</div>
 {% endblock %}

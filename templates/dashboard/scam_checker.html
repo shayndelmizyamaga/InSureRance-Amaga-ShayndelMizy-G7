@@ -1,0 +1,29 @@
+{% extends "authenticated_layout.html" %}
+
+{% block title %}Scam Checker | InSureRance{% endblock %}
+
+{% block authenticated_content %}
+<section class="hero">
+    <h1>Scam Checker</h1>
+    <p>Review the warning signs in an insurance offer. Leave the boxes empty if you observed none.</p>
+    <p>This educational checklist cannot confirm whether an offer is legitimate or fraudulent.</p>
+</section>
+
+{% if result %}
+    <section class="feature-card activity-panel">
+        <h2>{{ result.0 }}</h2>
+        <p>{{ result.1 }}</p>
+        <a href="{% url 'insurance_corner' %}">Find official resources in Insurance Corner</a>
+    </section>
+{% endif %}
+
+<div class="profile-card activity-panel">
+    <div class="profile-body">
+        <form method="post" class="learning-form">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button type="submit" class="primary-btn">Check warning signs</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

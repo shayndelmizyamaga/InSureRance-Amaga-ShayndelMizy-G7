@@ -4,14 +4,14 @@
 <div class="dashboard-layout">
     {% with current_page=request.resolver_match.url_name %}
         {% url 'lesson_list' as lessons_url %}
-        {% if user.role == 'ADMIN' %}
+        {% if user.role == 'ADMIN' or user.is_superuser %}
             {% url 'admin_dashboard' as overview_url %}
         {% else %}
             {% url 'user_dashboard' as overview_url %}
         {% endif %}
 
-        <nav class="sidebar" aria-label="{% if user.role == 'ADMIN' %}Administration navigation{% else %}Learning navigation{% endif %}">
-            <div class="sidebar-heading">{% if user.role == 'ADMIN' %}Administration{% else %}Your space{% endif %}</div>
+        <nav class="sidebar" aria-label="{% if user.role == 'ADMIN' or user.is_superuser %}Administration navigation{% else %}Learning navigation{% endif %}">
+            <div class="sidebar-heading">{% if user.role == 'ADMIN' or user.is_superuser %}Administration{% else %}Your space{% endif %}</div>
 
             <a href="{{ overview_url }}" class="side-link"{% if current_page == 'admin_dashboard' or current_page == 'user_dashboard' %} aria-current="page"{% endif %}>
                 Overview
@@ -24,7 +24,7 @@
             {% endif %}
 
 
-            {% if user.role == 'ADMIN' %}
+            {% if user.role == 'ADMIN' or user.is_superuser %}
                 <a href="{% url 'admin_lesson_list' %}"
                 class="side-link"
                 {% if current_page == 'admin_lesson_list' or current_page == 'lesson_create' or current_page == 'lesson_update' or current_page == 'lesson_delete' %}
@@ -34,11 +34,31 @@
                 </a>
             {% endif %}
 
+            {% if user.role == 'ADMIN' or user.is_superuser %}
+                <a href="{% url 'manage_assessments' %}" class="side-link"{% if current_page == 'manage_assessments' or current_page == 'assessment_create' or current_page == 'assessment_update' %} aria-current="page"{% endif %}>
+                    Manage Assessments
+                </a>
+            {% else %}
+                <a href="{% url 'assessment_list' %}" class="side-link"{% if current_page == 'assessment_list' or current_page == 'take_quiz' or current_page == 'quiz_result' %} aria-current="page"{% endif %}>
+                    Assessments
+                </a>
+                <a href="{% url 'insurance_profile' %}" class="side-link"{% if current_page == 'insurance_profile' %} aria-current="page"{% endif %}>
+                    Insurance Profile Quiz
+                </a>
+                <a href="{% url 'scam_checker' %}" class="side-link"{% if current_page == 'scam_checker' %} aria-current="page"{% endif %}>
+                    Scam Checker
+                </a>
+            {% endif %}
+
+            <a href="{% url 'insurance_corner' %}" class="side-link"{% if current_page == 'insurance_corner' %} aria-current="page"{% endif %}>
+                Insurance Corner
+            </a>
+
             <a href="{% url 'profile_edit' %}" class="side-link"{% if current_page == 'profile_edit' %} aria-current="page"{% endif %}>
                 My Profile
             </a>
 
-            {% if user.role == 'ADMIN' and user.is_staff %}
+            {% if user.role == 'ADMIN' and user.is_staff or user.is_superuser and user.is_staff %}
                 <a href="{% url 'admin:index' %}" class="side-link">Django Admin</a>
             {% endif %}
         </nav>

@@ -1,0 +1,20 @@
+{% extends "authenticated_layout.html" %}
+
+{% block title %}{{ title }} | InSureRance{% endblock %}
+
+{% block authenticated_content %}
+<a href="{% url 'assessment_list' %}" class="back-link">Back to assessments</a>
+<section class="profile-card">
+    <header class="hero">
+        <h1>{{ title }}</h1>
+        <p>Choose one answer for each question. Your first submission is saved.</p>
+    </header>
+    <div class="profile-body">
+        <form method="post" class="learning-form">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button type="submit" class="primary-btn">Submit answers</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

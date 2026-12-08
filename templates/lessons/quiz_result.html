@@ -1,0 +1,27 @@
+{% extends "authenticated_layout.html" %}
+
+{% block title %}{{ attempt.title }} result | InSureRance{% endblock %}
+
+{% block authenticated_content %}
+<a href="{% url 'assessment_list' %}" class="back-link">Back to assessments</a>
+<section class="hero">
+    <h1>{{ attempt.title }} result</h1>
+    <p>You answered {{ attempt.correct_count }} of {{ attempt.question_count }} correctly ({{ attempt.percentage|floatformat:1 }}%).</p>
+</section>
+
+{% if show_feedback %}
+    <section class="section-heading"><h2>Answer feedback</h2></section>
+    <ol class="result-list">
+        {% for answer in attempt.feedback %}
+            <li class="lesson-article">
+                <strong>{{ answer.prompt }}</strong>
+                <p>Your answer: {{ answer.selected }} ({% if answer.is_correct %}correct{% else %}incorrect{% endif %})</p>
+                {% if not answer.is_correct %}<p>Correct answer: {{ answer.correct }}</p>{% endif %}
+                {{ answer.explanation|linebreaks }}
+            </li>
+        {% endfor %}
+    </ol>
+{% else %}
+    <p class="lesson-empty activity-panel">Your score is saved. Answer explanations will be available after you complete the post-test.</p>
+{% endif %}
+{% endblock %}

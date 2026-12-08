@@ -3,17 +3,30 @@ from django.contrib.auth.mixins import (
     LoginRequiredMixin,
     UserPassesTestMixin,
 )
+from django.db.models import Avg, Count, F, FloatField, Q
+from django.db.models.functions import Cast
 from django.views.generic import TemplateView
 from django.shortcuts import redirect
 
 from accounts.models import CustomUser
-from lessons.models import Lesson, LessonProgress
+from lessons.models import Lesson, LessonProgress, QuizAttempt
+from lessons.views import AdminRequiredMixin
+
+
+def assessment_stats(attempts):
+    percentage = 100 * Cast("correct_count", FloatField()) / F("question_count")
+    return attempts.aggregate(
+        quiz_count=Count("pk"),
+        average_score=Avg(percentage),
+        pre_score=Avg(percentage, filter=Q(stage=QuizAttempt.Stage.PRE)),
+        post_score=Avg(percentage, filter=Q(stage=QuizAttempt.Stage.POST)),
+    )
 
 
 class DashboardRedirectView(LoginRequiredMixin, TemplateView):
 
     def get(self, request, *args, **kwargs):
-        if request.user.role == CustomUser.Role.ADMIN:
+        if request.user.is_superuser or request.user.role == CustomUser.Role.ADMIN:
             return redirect("admin_dashboard")
 
         return redirect("user_dashboard")
@@ -35,9 +48,6 @@ class UserDashboardView(
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        # EXISTING ACCOUNT STATISTICS
-        context["member_count"] = CustomUser.objects.count()
-
         # STUDENT LEARNING PROGRESS
         total_lessons = Lesson.objects.count()
 
@@ -54,27 +64,34 @@ class UserDashboardView(
         context["total_lessons"] = total_lessons
         context["completed_lessons"] = completed_lessons
         context["progress_percentage"] = progress_percentage
+        context.update(assessment_stats(QuizAttempt.objects.filter(user=self.request.user)))
 
         return context
 
 
-class AdminDashboardView(
-    LoginRequiredMixin,
-    UserPassesTestMixin,
-    TemplateView
-):
+class AdminDashboardView(AdminRequiredMixin, TemplateView):
     template_name = "dashboard/admin_dashboard.html"
-
-    def test_func(self):
-        return self.request.user.role == CustomUser.Role.ADMIN
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         context["member_count"] = CustomUser.objects.count()
 
-        context["user_count"] = CustomUser.objects.filter(
-            role=CustomUser.Role.USER
-        ).count()
+        students = CustomUser.objects.filter(role=CustomUser.Role.USER, is_superuser=False)
+        user_count = students.count()
+        total_lessons = Lesson.objects.count()
+        completed_enrollments = LessonProgress.objects.filter(user__in=students, completed=True).count()
+        possible_completions = user_count * total_lessons
+        context.update(
+            user_count=user_count,
+            total_lessons=total_lessons,
+            completed_enrollments=completed_enrollments,
+            possible_completions=possible_completions,
+            progress_percentage=(
+                round(100 * completed_enrollments / possible_completions)
+                if possible_completions else 0
+            ),
+            **assessment_stats(QuizAttempt.objects.filter(user__in=students)),
+        )
 
         return context

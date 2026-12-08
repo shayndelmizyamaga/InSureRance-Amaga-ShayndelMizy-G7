@@ -1,0 +1,30 @@
+{% extends "authenticated_layout.html" %}
+
+{% block title %}Insurance Profile Quiz | InSureRance{% endblock %}
+
+{% block authenticated_content %}
+<section class="hero">
+    <h1>Insurance Profile Quiz</h1>
+    <p>Answer three questions about your current responsibilities and what you want to learn.</p>
+    <p>Your result provides educational guidance and does not constitute professional insurance advice.</p>
+</section>
+
+{% if profile %}
+    <section class="feature-card activity-panel">
+        <h2>{{ profile.guidance.0 }}</h2>
+        <p>Saved profile score: {{ profile.score }} / 6</p>
+        <p>{{ profile.guidance.1 }}</p>
+        <a href="{% url 'insurance_corner' %}">Explore Insurance Corner</a>
+    </section>
+{% endif %}
+
+<div class="profile-card activity-panel">
+    <div class="profile-body">
+        <form method="post" class="learning-form">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button class="primary-btn" type="submit">{% if profile %}Update my profile result{% else %}Save my profile result{% endif %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
