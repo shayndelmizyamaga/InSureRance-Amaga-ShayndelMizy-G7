@@ -10,10 +10,10 @@
 </section>
 
 {% if result %}
-    <section class="feature-card activity-panel">
+    <section class="workspace-panel continuation-panel activity-panel">
         <h2>{{ result.0 }}</h2>
         <p>{{ result.1 }}</p>
-        <a href="{% url 'insurance_corner' %}">Find official resources in Insurance Corner</a>
+        <a href="{% url 'insurance_corner' %}" class="text-link">Find official resources in Insurance Corner <span aria-hidden="true">→</span></a>
     </section>
 {% endif %}
 

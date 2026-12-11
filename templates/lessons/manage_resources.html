@@ -3,25 +3,32 @@
 {% block title %}Manage Insurance Corner | InSureRance{% endblock %}
 
 {% block authenticated_content %}
-<section class="hero">
+<header class="hero">
     <h1>Manage Insurance Corner</h1>
     <p>Add, update, or hide the information and links students see.</p>
+</header>
+
+<section class="workspace-section" aria-labelledby="resource-library">
+    <div class="section-toolbar">
+        <h2 id="resource-library">Resource library</h2>
+        <div class="action-row">
+            <a href="{% url 'resource_create' %}" class="primary-btn">Add resource</a>
+            <a href="{% url 'insurance_corner' %}" class="outline-btn">View Insurance Corner</a>
+        </div>
+    </div>
+
+    <div class="content-list">
+        {% for resource in resources %}
+            <article class="content-row">
+                <div>
+                    <h3>{{ resource.title }}</h3>
+                    <p>{{ resource.get_category_display }} · {% if resource.is_published %}Published{% else %}Hidden{% endif %}</p>
+                </div>
+                <a href="{% url 'resource_update' resource.pk %}" class="outline-btn" aria-label="Edit resource {{ resource.title }}">Edit resource</a>
+            </article>
+        {% empty %}
+            <p class="lesson-empty">No resources have been added yet.</p>
+        {% endfor %}
+    </div>
 </section>
-
-<div class="activity-panel">
-    <a href="{% url 'resource_create' %}" class="primary-btn">Add resource</a>
-    <a href="{% url 'insurance_corner' %}" class="back-link">View Insurance Corner</a>
-</div>
-
-<div class="feature-grid">
-    {% for resource in resources %}
-        <article class="feature-card">
-            <h3>{{ resource.title }}</h3>
-            <p>{{ resource.get_category_display }} · {% if resource.is_published %}Published{% else %}Hidden{% endif %}</p>
-            <a href="{% url 'resource_update' resource.pk %}" class="primary-btn">Edit resource</a>
-        </article>
-    {% empty %}
-        <p class="lesson-empty">No resources have been added yet.</p>
-    {% endfor %}
-</div>
 {% endblock %}

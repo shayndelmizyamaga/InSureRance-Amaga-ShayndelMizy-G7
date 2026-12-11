@@ -9,29 +9,33 @@
 </section>
 
 {% if check %}
-    <section class="feature-card activity-panel">
+    <section class="workspace-panel continuation-panel activity-panel">
         <h2>Pre-test and post-test</h2>
         <p>Take the pre-test before studying. Return for the post-test when you are ready to compare your scores.</p>
-        {% if pre %}
-            <a href="{% url 'quiz_result' pre.pk %}">Pre-test result ({{ pre.percentage|floatformat:1 }}%)</a>
-        {% else %}
-            <a href="{% url 'take_quiz' check.pk 'pre' %}" class="primary-btn">Take pre-test</a>
-        {% endif %}
-        {% if post %}
-            <a href="{% url 'quiz_result' post.pk %}">Post-test result ({{ post.percentage|floatformat:1 }}%)</a>
-        {% elif pre %}
-            <a href="{% url 'take_quiz' check.pk 'post' %}" class="primary-btn">Take post-test</a>
-        {% endif %}
+        <div class="action-row">
+            {% if pre %}
+                <a href="{% url 'quiz_result' pre.pk %}" class="outline-btn">Pre-test result ({{ pre.percentage|floatformat:1 }}%)</a>
+            {% else %}
+                <a href="{% url 'take_quiz' check.pk 'pre' %}" class="primary-btn">Take pre-test</a>
+            {% endif %}
+            {% if post %}
+                <a href="{% url 'quiz_result' post.pk %}" class="outline-btn">Post-test result ({{ post.percentage|floatformat:1 }}%)</a>
+            {% elif pre %}
+                <a href="{% url 'take_quiz' check.pk 'post' %}" class="primary-btn">Take post-test</a>
+            {% endif %}
+        </div>
     </section>
 {% endif %}
 
 <section class="section-heading"><h2>Quizzes and scenarios</h2></section>
-<div class="feature-grid">
+<div class="content-list">
     {% for quiz in quizzes %}
-        <article class="feature-card">
-            <h3>{{ quiz.title }}</h3>
-            <p>{{ quiz.get_kind_display }} · <a href="{% url 'lesson_detail' quiz.lesson_id %}">{{ quiz.lesson.title }}</a></p>
-            <a href="{% url 'take_quiz' quiz.pk 'practice' %}" class="primary-btn">Open activity</a>
+        <article class="content-row">
+            <div>
+                <h3>{{ quiz.title }}</h3>
+                <p>{{ quiz.get_kind_display }} · <a href="{% url 'lesson_detail' quiz.lesson_id %}">{{ quiz.lesson.title }}</a></p>
+            </div>
+            <a href="{% url 'take_quiz' quiz.pk 'practice' %}" class="outline-btn" aria-label="Open activity {{ quiz.title }}">Open activity</a>
         </article>
     {% empty %}
         <p class="lesson-empty">Lesson quizzes and scenarios will appear here when they are ready.</p>
@@ -40,12 +44,12 @@
 
 <section class="section-heading"><h2>My results</h2></section>
 {% if attempts %}
-    <ul class="result-list">
+    <ul class="workspace-links">
         {% for attempt in attempts %}
-            <li><a href="{% url 'quiz_result' attempt.pk %}">{{ attempt.title }}</a> · {{ attempt.percentage|floatformat:1 }}%</li>
+            <li><a href="{% url 'quiz_result' attempt.pk %}">{{ attempt.title }} <strong>{{ attempt.percentage|floatformat:1 }}%</strong></a></li>
         {% endfor %}
     </ul>
 {% else %}
-    <p class="lesson-empty">Your results will appear here after you submit an assessment.</p>
+    <p class="lesson-empty">No results yet. Your results will appear here after you submit an assessment.</p>
 {% endif %}
 {% endblock %}

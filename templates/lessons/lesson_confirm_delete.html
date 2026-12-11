@@ -10,7 +10,7 @@
     <p>Confirm whether you want to remove this lesson.</p>
 </section>
 
-<div class="profile-card" style="margin-top: 20px;">
+<div class="profile-card activity-panel">
     <div class="profile-body">
 
         <h2>{{ object.title }}</h2>
@@ -20,17 +20,16 @@
             This action cannot be undone.
         </p>
 
-        <form method="post">
+        <form method="post" class="action-row">
             {% csrf_token %}
 
-            <button type="submit" class="primary-btn">
+            <button type="submit" class="danger-btn">
                 Yes, Delete Lesson
             </button>
 
             <a href="{% url 'admin_lesson_list' %}"
-               class="back-link"
-               style="display: block; margin-top: 15px;">
-                Cancel and return to Manage Lessons
+               class="outline-btn">
+                Cancel
             </a>
         </form>
 

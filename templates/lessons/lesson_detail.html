@@ -5,13 +5,13 @@
 
 {% block authenticated_content %}
 
-<section class="lesson-page">
+<section class="lesson-reader">
 
     <a href="{% url 'lesson_list' %}" class="back-link">
         ← Back to Insurance Lessons
     </a>
 
-    <article class="lesson-article">
+    <article class="lesson-article lesson-reading">
 
         <h1>{{ lesson.title }}</h1>
 
@@ -25,9 +25,7 @@
 
             {% if is_completed %}
 
-                <p class="lesson-completed">
-                    ✓ You have completed this lesson!
-                </p>
+                <p class="status-label">Lesson completed</p>
 
             {% else %}
 

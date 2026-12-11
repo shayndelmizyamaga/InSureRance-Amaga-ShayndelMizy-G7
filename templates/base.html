@@ -22,41 +22,41 @@
     {% block site_header %}
     <header class="site-header">
         <div class="topbar">
-        <a class="brand" href="{% url 'dashboard' %}">
-            <img src="{% static 'images/insurerance-logo.png' %}" width="2172" height="724" alt="InSureRance">
-        </a>
+            <a class="brand" href="{% url 'dashboard' %}">
+                <img src="{% static 'images/insurerance-logo.png' %}" width="2172" height="724" alt="InSureRance">
+            </a>
 
-        <nav class="topnav" aria-label="Main navigation">
-            {% if user.is_authenticated %}
+            <nav class="topnav" aria-label="Main navigation">
+                {% if user.is_authenticated %}
 
-                <span class="nav-greeting">
-                    Hello, {{ user.first_name|default:user.username }}
-                </span>
+                    <span class="nav-greeting">
+                        Hello, {{ user.first_name|default:user.username }}
+                    </span>
 
-                <a href="{% url 'dashboard' %}" class="nav-link">
-                    Dashboard
-                </a>
+                    <a href="{% url 'dashboard' %}" class="nav-link">
+                        Dashboard
+                    </a>
 
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="logout-btn">
-                        Log out
-                    </button>
-                </form>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn">
+                            Log out
+                        </button>
+                    </form>
 
-            {% else %}
+                {% else %}
 
-                <a href="{% url 'dashboard' %}#learning" class="nav-link">What you’ll learn</a>
-                <a href="{% url 'login' %}" class="nav-link"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
-                    Log in
-                </a>
+                    <a href="{% url 'dashboard' %}#learning" class="nav-link">What you’ll learn</a>
+                    <a href="{% url 'login' %}" class="nav-link"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
+                        Log in
+                    </a>
 
-                <a href="{% url 'signup' %}" class="primary-btn">
-                    Sign up
-                </a>
+                    <a href="{% url 'signup' %}" class="primary-btn">
+                        Sign up
+                    </a>
 
-            {% endif %}
-        </nav>
+                {% endif %}
+            </nav>
         </div>
     </header>
     {% endblock %}
