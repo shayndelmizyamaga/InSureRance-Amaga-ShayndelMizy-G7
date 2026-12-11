@@ -7,7 +7,7 @@
     </summary>
     <div class="sidebar-inner">
         <a class="brand sidebar-brand" href="{% url 'dashboard' %}">
-            <img src="{% static 'images/insurerance-logo.png' %}" width="2172" height="724" alt="InSureRance">
+            <img src="{% static 'images/insurerance-wordmark.png' %}" width="1674" height="347" alt="InSureRance">
         </a>
         <nav class="sidebar-nav" aria-label="{% if is_admin %}Administration navigation{% else %}Learning navigation{% endif %}">
             <a href="{% if is_admin %}{% url 'admin_dashboard' %}{% else %}{% url 'user_dashboard' %}{% endif %}"
