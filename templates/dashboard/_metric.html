@@ -1,0 +1,14 @@
+<div class="metric-card tone-{{ tone }}">
+    <dt>
+        <span class="metric-icon">{% include "includes/icon.html" with name=icon only %}</span>
+        <span>{{ label }}</span>
+    </dt>
+    {% if value != None %}
+        <dd>
+            {% if percent %}{{ value|floatformat:1 }}%{% else %}{{ value }}{% endif %}
+            {% if limit != None %}<small>/ {{ limit }}</small>{% endif %}
+        </dd>
+    {% else %}
+        <dd class="metric-empty">No results yet</dd>
+    {% endif %}
+</div>

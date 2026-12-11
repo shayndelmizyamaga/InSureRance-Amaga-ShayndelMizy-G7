@@ -2,6 +2,8 @@
 
 {% block title %}Insurance Corner Resource | InSureRance{% endblock %}
 
+{% block workspace_title %}{% if object %}Edit Resource{% else %}Add Resource{% endif %}{% endblock %}
+
 {% block authenticated_content %}
 <a href="{% url 'manage_resources' %}" class="back-link">Back to Manage Insurance Corner</a>
 <section class="profile-card">

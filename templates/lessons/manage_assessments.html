@@ -2,30 +2,36 @@
 
 {% block title %}Manage Assessments | InSureRance{% endblock %}
 
+{% block workspace_title %}Manage Assessments{% endblock %}
+
 {% block authenticated_content %}
-<section class="hero">
+<header class="hero">
     <h1>Manage Assessments</h1>
     <p>Write lesson quizzes, scenarios, and questions for the pre-test and post-test.</p>
-</section>
+</header>
 
-<div class="activity-panel">
-    {% if has_lessons %}
-        <a href="{% url 'assessment_create' %}" class="primary-btn">Add assessment</a>
-    {% else %}
-        <p class="lesson-empty"><a href="{% url 'lesson_create' %}">Add a lesson</a> before creating its first quiz or scenario.</p>
+<section class="workspace-section" aria-labelledby="assessment-library">
+    <div class="section-toolbar">
+        <h2 id="assessment-library">Assessment library</h2>
+        {% if has_lessons %}
+            <a href="{% url 'assessment_create' %}" class="primary-btn">Add assessment</a>
+        {% endif %}
+    </div>
+    {% if not has_lessons %}
+        <p class="lesson-empty activity-panel"><a href="{% url 'lesson_create' %}">Add a lesson</a> before creating its first quiz or scenario.</p>
     {% endif %}
-</div>
-
-<section class="section-heading"><h2>Assessments</h2></section>
-<div class="feature-grid">
-    {% for quiz in quizzes %}
-        <article class="feature-card">
-            <h3>{{ quiz.title }}</h3>
-            <p>{{ quiz.get_kind_display }}{% if quiz.lesson %} · {{ quiz.lesson.title }}{% endif %}</p>
-            <a href="{% url 'assessment_update' quiz.pk %}" class="primary-btn">Edit assessment</a>
-        </article>
-    {% empty %}
-        <p class="lesson-empty">No assessments have been added yet.</p>
-    {% endfor %}
-</div>
+    <div class="content-list">
+        {% for quiz in quizzes %}
+            <article class="content-row">
+                <div>
+                    <h3>{{ quiz.title }}</h3>
+                    <p>{{ quiz.get_kind_display }}{% if quiz.lesson %} · {{ quiz.lesson.title }}{% endif %}</p>
+                </div>
+                <a href="{% url 'assessment_update' quiz.pk %}" class="outline-btn" aria-label="Edit assessment {{ quiz.title }}">Edit assessment</a>
+            </article>
+        {% empty %}
+            <p class="lesson-empty">No assessments have been added yet.</p>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

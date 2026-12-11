@@ -5,6 +5,8 @@
     {% if object %}Edit Lesson{% else %}Add Lesson{% endif %} | InSureRance
 {% endblock %}
 
+{% block workspace_title %}{% if object %}Edit Lesson{% else %}Add Lesson{% endif %}{% endblock %}
+
 {% block authenticated_content %}
 
 <section class="hero">
@@ -25,7 +27,7 @@
     </p>
 </section>
 
-<div class="profile-card" style="margin-top: 20px;">
+<div class="profile-card activity-panel">
     <div class="profile-body">
 
         <form method="post">
@@ -57,19 +59,12 @@
                 {% endfor %}
             </p>
 
-            <button type="submit" class="primary-btn">
-                {% if object %}
-                    Save Changes
-                {% else %}
-                    Create Lesson
-                {% endif %}
-            </button>
-
-            <p>
-                <a href="{% url 'admin_lesson_list' %}" class="back-link">
-                    Cancel and return to Manage Lessons
-                </a>
-            </p>
+            <div class="action-row">
+                <button type="submit" class="primary-btn">
+                    {% if object %}Save changes{% else %}Create lesson{% endif %}
+                </button>
+                <a href="{% url 'admin_lesson_list' %}" class="outline-btn">Cancel</a>
+            </div>
 
         </form>
 

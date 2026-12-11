@@ -2,6 +2,8 @@
 
 {% block title %}Scam Checker | InSureRance{% endblock %}
 
+{% block workspace_title %}Scam Checker{% endblock %}
+
 {% block authenticated_content %}
 <section class="hero">
     <h1>Scam Checker</h1>
@@ -10,10 +12,10 @@
 </section>
 
 {% if result %}
-    <section class="feature-card activity-panel">
+    <section class="workspace-panel continuation-panel activity-panel{% if result.0 == 'High risk' %} tone-coral{% elif result.0 == 'Moderate risk' %} tone-amber{% else %} tone-teal{% endif %}">
         <h2>{{ result.0 }}</h2>
         <p>{{ result.1 }}</p>
-        <a href="{% url 'insurance_corner' %}">Find official resources in Insurance Corner</a>
+        <a href="{% url 'insurance_corner' %}" class="text-link">Find official resources in Insurance Corner <span aria-hidden="true">→</span></a>
     </section>
 {% endif %}
 

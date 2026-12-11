@@ -1,55 +1,45 @@
-
 {% extends "authenticated_layout.html" %}
 
 {% block title %}Manage Lessons | InSureRance{% endblock %}
 
+{% block workspace_title %}Manage Lessons{% endblock %}
+
 {% block authenticated_content %}
-
-<section class="hero">
+<header class="hero">
     <h1>Manage Insurance Lessons</h1>
-    <p>Create, update, and organize the insurance lessons available to students.</p>
-</section>
+    <p>Create, update, and organize the lessons available to students.</p>
+</header>
 
-<section class="section-heading">
-    <h2>Lesson Management</h2>
-</section>
-
-<p>
-    <a href="{% url 'lesson_create' %}" class="primary-btn">
-        + Add Lesson
-    </a>
-</p>
-
-<div class="feature-grid">
-    {% for lesson in lessons %}
-
-        <div class="feature-card">
-            <h3>{{ lesson.title }}</h3>
-
-            <p>
-                Created:
-                {{ lesson.created_at|date:"M d, Y" }}
-            </p>
-
-            <a href="{% url 'lesson_detail' lesson.pk %}">
-                View Lesson
-            </a>
-
-            <a href="{% url 'lesson_update' lesson.pk %}"
-               class="primary-btn">
-                Edit Lesson
-            </a>
-
-            <a href="{% url 'lesson_delete' lesson.pk %}">
-                Delete Lesson
-            </a>
+<section class="workspace-section" aria-labelledby="manage-lessons-heading">
+    <div class="section-toolbar">
+        <h2 id="manage-lessons-heading">Lesson library</h2>
+        <a href="{% url 'lesson_create' %}" class="primary-btn">Add lesson</a>
+    </div>
+    {% if lessons %}
+        <div class="table-wrap" role="region" aria-label="Lesson library" tabindex="0">
+            <table class="management-table">
+                <caption class="visually-hidden">Insurance lessons and management actions</caption>
+                <thead>
+                    <tr><th scope="col">Lesson</th><th scope="col">Created</th><th scope="col">Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for lesson in lessons %}
+                        <tr>
+                            <th scope="row"><a href="{% url 'lesson_detail' lesson.pk %}">{{ lesson.title }}</a></th>
+                            <td>{{ lesson.created_at|date:"M j, Y" }}</td>
+                            <td>
+                                <div class="action-row">
+                                    <a class="outline-btn" href="{% url 'lesson_update' lesson.pk %}" aria-label="Edit {{ lesson.title }}">Edit</a>
+                                    <a class="remove-link" href="{% url 'lesson_delete' lesson.pk %}" aria-label="Delete {{ lesson.title }}">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
-
-    {% empty %}
-
-        <p>No insurance lessons have been created yet.</p>
-
-    {% endfor %}
-</div>
-
+    {% else %}
+        <p class="lesson-empty">No insurance lessons have been created yet.</p>
+    {% endif %}
+</section>
 {% endblock %}

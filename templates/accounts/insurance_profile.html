@@ -2,6 +2,8 @@
 
 {% block title %}Insurance Profile Quiz | InSureRance{% endblock %}
 
+{% block workspace_title %}Insurance Profile Quiz{% endblock %}
+
 {% block authenticated_content %}
 <section class="hero">
     <h1>Insurance Profile Quiz</h1>
@@ -10,11 +12,11 @@
 </section>
 
 {% if profile %}
-    <section class="feature-card activity-panel">
+    <section class="workspace-panel continuation-panel tone-teal activity-panel">
         <h2>{{ profile.guidance.0 }}</h2>
         <p>Saved profile score: {{ profile.score }} / 6</p>
         <p>{{ profile.guidance.1 }}</p>
-        <a href="{% url 'insurance_corner' %}">Explore Insurance Corner</a>
+        <a href="{% url 'insurance_corner' %}" class="text-link">Explore Insurance Corner <span aria-hidden="true">→</span></a>
     </section>
 {% endif %}
 
