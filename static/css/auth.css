@@ -26,13 +26,6 @@
     background: var(--accent);
 }
 
-.auth-visual img {
-    display: block;
-    width: min(100%, 204px);
-    height: auto;
-    margin: 0 0 22px -12px;
-}
-
 .auth-tagline {
     margin: 0;
     font: 400 clamp(45px, 5vw, 66px)/.98 var(--editorial);
