@@ -1,3 +1,7 @@
+.auth-screen .topbar {
+    min-height: 64px;
+}
+
 .auth-page {
     padding: clamp(24px, 5vw, 72px) var(--gutter);
 }
@@ -27,13 +31,14 @@
 }
 
 .auth-tagline {
+    max-width: 17ch;
     margin: 0;
-    font: 400 clamp(45px, 5vw, 66px)/.98 var(--editorial);
+    font: 400 clamp(32px, 3.8vw, 44px)/1.08 var(--editorial);
 }
 
 .auth-visual p:last-child {
     max-width: 32ch;
-    margin: 20px 0 0;
+    margin: 14px 0 0;
     line-height: 1.65;
 }
 
