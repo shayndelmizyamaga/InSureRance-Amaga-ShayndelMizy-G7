@@ -6,20 +6,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}InSureRance{% endblock %}</title>
+    <meta name="description" content="Learn the essentials of insurance with InSureRance.">
+    <link rel="icon" type="image/png" href="{% static 'images/insurerance-shield.png' %}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
 </head>
 <body>
 
-    <header class="topbar">
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    {% block site_header %}
+    <header class="site-header">
+        <div class="topbar">
         <a class="brand" href="{% url 'dashboard' %}">
-            <span class="brand-symbol">ISR</span>
-            <span>InSure<span class="brand-accent">Rance</span></span>
+            <img src="{% static 'images/insurerance-logo.png' %}" width="2172" height="724" alt="InSureRance">
         </a>
 
         <nav class="topnav" aria-label="Main navigation">
@@ -42,17 +46,20 @@
 
             {% else %}
 
-                <a href="{% url 'login' %}" class="nav-link">
+                <a href="{% url 'dashboard' %}#learning" class="nav-link">What you’ll learn</a>
+                <a href="{% url 'login' %}" class="nav-link"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
                     Log in
                 </a>
 
                 <a href="{% url 'signup' %}" class="primary-btn">
-                    Get Started
+                    Sign up
                 </a>
 
             {% endif %}
         </nav>
+        </div>
     </header>
+    {% endblock %}
 
     {% if messages %}
         <div class="message-container">
@@ -64,14 +71,14 @@
         </div>
     {% endif %}
 
-    <main>
+    <main id="main-content" tabindex="-1">
         {% block content %}
         {% endblock %}
     </main>
 
     <footer class="site-footer">
-        <span>© InSureRance — Insurance Literacy Learning System</span>
-        <span>Learn with clarity. Grow with confidence.</span>
+        <span>© InSureRance</span>
+        <span>Insurance Literacy Learning System</span>
     </footer>
 
 </body>

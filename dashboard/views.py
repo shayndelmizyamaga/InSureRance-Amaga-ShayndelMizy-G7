@@ -23,9 +23,12 @@ def assessment_stats(attempts):
     )
 
 
-class DashboardRedirectView(LoginRequiredMixin, TemplateView):
+class DashboardRedirectView(TemplateView):
+    template_name = "dashboard/home.html"
 
     def get(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return super().get(request, *args, **kwargs)
         if request.user.is_superuser or request.user.role == CustomUser.Role.ADMIN:
             return redirect("admin_dashboard")
 

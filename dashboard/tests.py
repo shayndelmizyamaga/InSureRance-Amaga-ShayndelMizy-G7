@@ -1,8 +1,21 @@
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from accounts.models import CustomUser
 from lessons.models import Lesson, Quiz, QuizAttempt
+
+
+class PublicHomepageTests(SimpleTestCase):
+    def test_homepage_is_public_and_lessons_still_require_login(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertTemplateUsed(response, "dashboard/home.html")
+        self.assertContains(response, "Understand insurance.")
+        self.assertContains(response, reverse("signup"))
+        lessons = reverse("lesson_list")
+        self.assertRedirects(
+            self.client.get(lessons),
+            f"{reverse('login')}?next={lessons}",
+        )
 
 
 class DashboardAnalyticsTests(TestCase):
