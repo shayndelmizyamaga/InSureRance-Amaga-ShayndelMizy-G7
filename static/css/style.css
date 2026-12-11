@@ -535,16 +535,17 @@ textarea {
 }
 
 .sidebar .sidebar-brand {
-    align-self: flex-start;
-    margin: 2px 6px 0;
-    max-width: calc(100% - 12px);
-    padding: 10px 12px;
+    align-self: center;
+    margin-top: 2px;
+    max-width: 100%;
+    padding: 8px 10px;
     border-radius: 8px;
     background: var(--page);
+    box-shadow: inset 0 1px 4px rgb(32 52 73 / .2);
 }
 
 .sidebar-brand img {
-    width: 154px;
+    width: 118px;
     max-width: 100%;
 }
 
@@ -633,34 +634,24 @@ textarea {
 }
 
 .workspace-account {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-    max-width: 50%;
-    padding: 4px 0 4px 12px;
-    border-inline-start: 1px solid var(--line);
-    color: var(--ink);
-    font-size: 14px;
-    line-height: 1.2;
-    text-decoration: none;
-    overflow-wrap: anywhere;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
 }
 
-.workspace-account:hover strong {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+.workspace-account:hover,
+.workspace-account[aria-current] {
+    background: #304b63;
 }
 
-.workspace-account small {
+.workspace-account img {
     display: block;
-    margin-top: 4px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.workspace-account .icon {
-    color: var(--link);
+    width: 28px;
+    height: 28px;
 }
 
 .dashboard-main .message-container {
@@ -814,9 +805,10 @@ textarea {
     gap: 4px;
     min-width: 0;
     padding: 18px var(--metric-padding) 18px calc(var(--metric-padding) + var(--metric-icon-size) + 12px);
-    border: 1px solid var(--line);
+    border: 1px solid color-mix(in srgb, var(--tone-fill) 58%, var(--surface));
     border-radius: var(--panel-radius);
-    background: var(--surface);
+    background: var(--tone-background);
+    background: color-mix(in srgb, var(--tone-fill) 48%, var(--surface));
     box-shadow: var(--panel-shadow);
     overflow-wrap: anywhere;
 }
@@ -824,7 +816,7 @@ textarea {
 .metric-card dt,
 .metric-card small,
 .metric-card .metric-empty {
-    color: var(--muted);
+    color: var(--ink);
     font-size: 13px;
     font-weight: 600;
 }
@@ -844,6 +836,7 @@ textarea {
     transform: translateY(-50%);
     width: var(--metric-icon-size);
     aspect-ratio: 1;
+    background: rgb(255 255 255 / .56);
 }
 
 .metric-icon .icon {
@@ -1686,20 +1679,6 @@ textarea {
 
     .nav-greeting {
         display: none;
-    }
-
-    .workspace-account {
-        min-width: min(100px, 46%);
-        justify-content: flex-end;
-        text-align: right;
-    }
-
-    .workspace-account .icon {
-        display: none;
-    }
-
-    .workspace-account small {
-        white-space: nowrap;
     }
 
     .workspace-metrics--admin {

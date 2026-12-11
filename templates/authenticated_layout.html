@@ -21,12 +21,8 @@
                 <img class="workspace-mark" src="{% static 'images/insurerance-mark.png' %}" width="26" height="26" alt="">
                 <strong>{% block workspace_title %}{% if user.role == 'ADMIN' or user.is_superuser %}Administration{% else %}Learning workspace{% endif %}{% endblock %}</strong>
             </div>
-            <a class="workspace-account" href="{% url 'profile_edit' %}">
-                {% include "includes/icon.html" with name="account" only %}
-                <span>
-                    <strong>{{ user.get_full_name|default:user.username }}</strong>
-                    <small>{% if user.role == 'ADMIN' or user.is_superuser %}Administrator{% else %}Student{% endif %}</small>
-                </span>
+            <a class="workspace-account" href="{% url 'profile_edit' %}" aria-label="Edit profile"{% if request.resolver_match.url_name == 'profile_edit' %} aria-current="page"{% endif %}>
+                <img src="{% static 'images/profile-icon.png' %}" width="88" height="88" alt="">
             </a>
         </header>
         {% include "includes/messages.html" %}
