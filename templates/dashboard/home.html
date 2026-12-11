@@ -12,7 +12,7 @@
                 <h1>Understand insurance. <em>Make informed decisions.</em></h1>
                 <p class="landing-lead">Learn the essentials of insurance through practical lessons, simple assessments, and tools that help you track what you've learned.</p>
                 <div class="action-row">
-                    <a class="primary-btn" href="{% url 'signup' %}">Get started <span aria-hidden="true">↗</span></a>
+                    <a class="primary-btn" href="{% url 'signup' %}">Get started {% include "includes/icon.html" with name="arrow" only %}</a>
                     <a class="outline-btn" href="#learning">Explore lessons <span aria-hidden="true">↓</span></a>
                 </div>
             </div>
@@ -49,15 +49,15 @@
             <p class="eyebrow">Tools and resources</p>
             <h2 id="tools-title">Put what you learn into practice.</h2>
             <div class="landing-tools-grid">
-                <article>
+                <article class="tone-teal">
                     <h3>Insurance Profile Quiz</h3>
                     <p>Answer a few questions about your priorities to find insurance topics worth exploring.</p>
                 </article>
-                <article>
+                <article class="tone-coral">
                     <h3>Scam Checker</h3>
                     <p>Review common warning signs in an insurance offer with a guided checklist.</p>
                 </article>
-                <article>
+                <article class="tone-amber">
                     <h3>Insurance Corner</h3>
                     <p>Browse articles and external resources to explore insurance topics in more detail.</p>
                 </article>
@@ -68,7 +68,7 @@
     <section class="landing-end">
         <div class="landing-wrap landing-end-inner">
             <h2>Ready to start learning?</h2>
-            <a class="primary-btn" href="{% url 'signup' %}">Create an account <span aria-hidden="true">↗</span></a>
+            <a class="primary-btn" href="{% url 'signup' %}">Create an account {% include "includes/icon.html" with name="arrow" only %}</a>
         </div>
     </section>
 </div>

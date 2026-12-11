@@ -1,0 +1,7 @@
+<li class="tone-{{ tone }}">
+    <a href="{{ href }}">
+        <span class="shortcut-icon">{% include "includes/icon.html" with name=icon only %}</span>
+        <span>{{ label }}</span>
+        {% include "includes/icon.html" with name="chevron" only %}
+    </a>
+</li>

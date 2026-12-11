@@ -1,8 +1,11 @@
+from datetime import timedelta
+
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import CustomUser
-from lessons.models import Lesson, Quiz, QuizAttempt
+from lessons.models import Lesson, LessonProgress, Quiz, QuizAttempt
 
 
 class PublicHomepageTests(SimpleTestCase):
@@ -61,6 +64,7 @@ class DashboardAnalyticsTests(TestCase):
                 response = self.client.get(reverse(dashboard))
                 self.assertContains(response, "No results yet")
                 self.assertEqual(response.context["quiz_count"], 0)
+                self.assertNotContains(response, "assessment-bars")
                 for key in ("average_score", "pre_score", "post_score"):
                     self.assertIsNone(response.context[key])
 
@@ -100,6 +104,30 @@ class DashboardAnalyticsTests(TestCase):
         self.assertContains(response, reverse("insurance_corner"))
         self.assertNotContains(response, reverse("manage_resources"))
 
+    def test_admin_charts_and_activity_use_saved_student_records(self):
+        now = timezone.now()
+        check = Quiz.objects.get(kind=Quiz.Kind.CHECK)
+        pre = self.add_attempt(self.student, check, "pre", 0, 4)
+        post = self.add_attempt(self.student, check, "post", 3, 4)
+        practice = Quiz.objects.create(lesson=self.lesson, kind=Quiz.Kind.SCENARIO, title="Storage scenario")
+        self.add_attempt(self.admin, practice, "practice", 1, 1)
+        self.add_attempt(self.other, practice, "practice", 1, 1)
+        QuizAttempt.objects.filter(pk=pre.pk).update(submitted_at=now - timedelta(days=2))
+        QuizAttempt.objects.filter(pk=post.pk).update(submitted_at=now - timedelta(days=1))
+        LessonProgress.objects.create(user=self.student, lesson=self.lesson, completed=True, completed_at=now)
+
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("admin_dashboard"))
+        self.assertEqual([count for _, count, _ in response.context["assessment_bars"]], [1, 1, 1])
+        self.assertEqual(response.context["assessment_chart_max"], 1)
+        self.assertEqual(response.context["remaining_completions"], 2 * self.lesson_count - 1)
+        activity = response.context["recent_activity"]
+        self.assertEqual(len(activity), 4)
+        self.assertNotIn(self.admin, [item["student"] for item in activity])
+        self.assertEqual([item["date"] for item in activity], sorted((item["date"] for item in activity), reverse=True))
+        self.assertContains(response, "Lesson completed")
+        self.assertContains(response, "Post-test submitted")
+
     def test_superuser_can_open_admin_dashboard_with_default_role(self):
         superuser = CustomUser.objects.create_user(
             "superuser", email="superuser@example.test", is_staff=True, is_superuser=True
@@ -108,7 +136,7 @@ class DashboardAnalyticsTests(TestCase):
         self.assertRedirects(self.client.get(reverse("dashboard")), reverse("admin_dashboard"))
 
     def add_attempt(self, user, quiz, stage, correct, total):
-        QuizAttempt.objects.create(
+        return QuizAttempt.objects.create(
             user=user, quiz=quiz, title=quiz.title, stage=stage,
             correct_count=correct, question_count=total, feedback=[],
         )

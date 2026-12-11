@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 
     <a href="#main-content" class="skip-link">Skip to content</a>
     {% block site_header %}
@@ -61,15 +61,7 @@
     </header>
     {% endblock %}
 
-    {% if messages %}
-        <div class="message-container">
-            {% for message in messages %}
-                <div class="message{% if message.level_tag %} message--{{ message.level_tag }}{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
+    {% block site_messages %}{% include "includes/messages.html" %}{% endblock %}
 
     <main id="main-content" tabindex="-1">
         {% block content %}

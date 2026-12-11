@@ -9,8 +9,9 @@
     margin-inline: auto;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: var(--panel-radius);
     background: var(--surface);
+    box-shadow: var(--panel-shadow);
 }
 
 .auth-visual,

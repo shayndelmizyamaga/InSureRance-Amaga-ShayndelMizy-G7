@@ -1,0 +1,14 @@
+{% load l10n %}
+<div class="completion-chart">
+    <div class="completion-donut" style="--segment: calc(1turn * {{ completed|unlocalize }} / {{ total|unlocalize }})">
+        <div class="completion-center">
+            <strong>{{ percentage }}%</strong>
+            <span>Complete</span>
+        </div>
+    </div>
+    <dl class="completion-legend">
+        <div><dt>Completed</dt><dd>{{ completed }}</dd></div>
+        <div><dt>Remaining</dt><dd>{{ remaining }}</dd></div>
+        <div><dt>{{ total_label }}</dt><dd>{{ total }}</dd></div>
+    </dl>
+</div>
