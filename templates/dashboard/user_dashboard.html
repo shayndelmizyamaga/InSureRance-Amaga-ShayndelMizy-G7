@@ -1,70 +1,82 @@
 {% extends "authenticated_layout.html" %}
 
 {% block title %}My Learning Journey | InSureRance{% endblock %}
+{% block workspace_title %}Dashboard{% endblock %}
 
 {% block authenticated_content %}
-<section class="hero">
+<header class="hero workspace-header">
+    <p class="eyebrow">My learning</p>
     <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
-    <p>Build your insurance knowledge one topic at a time.</p>
+    <p>Pick up your next lesson or review what you’ve learned.</p>
+</header>
+
+<section class="workspace-section" aria-labelledby="student-summary">
+    <h2 class="visually-hidden" id="student-summary">Your learning snapshot</h2>
+    <dl class="workspace-metrics">
+        {% include "dashboard/_metric.html" with label="Lessons completed" value=completed_lessons limit=total_lessons tone="blue" icon="book" only %}
+        {% include "dashboard/_metric.html" with label="Quizzes taken" value=quiz_count tone="teal" icon="clipboard" only %}
+        {% include "dashboard/_metric.html" with label="Average quiz score" value=average_score percent=True tone="amber" icon="chart" only %}
+    </dl>
 </section>
 
-<div class="section-heading"><h2>Your learning snapshot</h2></div>
-<div class="stats-grid">
-    <div class="stat-card">
-        <span class="stat-label">Lessons completed</span>
-        <strong>{{ completed_lessons }} / {{ total_lessons }}</strong>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Quizzes taken</span>
-        <strong>{{ quiz_count }}</strong>
-        <small>Includes scenarios and pre/post tests</small>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Average quiz score</span>
-        <strong>{% if quiz_count %}{{ average_score|floatformat:1 }}%{% else %}No results yet{% endif %}</strong>
-    </div>
+<div class="workspace-split">
+    <section class="workspace-panel" aria-labelledby="continue-title">
+        <h2 id="continue-title">Lesson progress</h2>
+        {% if total_lessons %}
+            {% include "dashboard/_completion_chart.html" with completed=completed_lessons remaining=remaining_lessons total=total_lessons percentage=progress_percentage total_label="Available lessons" only %}
+            <div class="resume-lesson">
+                {% if next_lesson %}
+                    <div><small>Next unfinished lesson</small><strong>{{ next_lesson.title }}</strong></div>
+                    <a href="{% url 'lesson_detail' next_lesson.pk %}" class="primary-btn">Continue learning {% include "includes/icon.html" with name="arrow" only %}</a>
+                {% else %}
+                    <p>You’ve completed all available lessons.</p>
+                    <a href="{% url 'lesson_list' %}" class="outline-btn">Review lessons</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <p class="panel-empty">Your progress will appear once lessons are available.</p>
+        {% endif %}
+    </section>
+
+    <section class="workspace-panel" aria-labelledby="student-comparison">
+        <h2 id="student-comparison">Pre-test and post-test</h2>
+        <p class="panel-intro">Compare your saved assessment scores.</p>
+        {% include "dashboard/_assessment_comparison.html" %}
+        <a href="{% url 'assessment_list' %}" class="text-link panel-link">Open assessments {% include "includes/icon.html" with name="arrow" only %}</a>
+    </section>
 </div>
 
-<section class="feature-card activity-panel">
-    <h2>My Learning Progress</h2>
-    {% if total_lessons %}
-        <p>{{ progress_percentage }}% complete</p>
-        <progress class="learning-progress" value="{{ progress_percentage }}" max="100" aria-label="Lesson completion"></progress>
-        <p>{{ completed_lessons }} of {{ total_lessons }} insurance lessons completed</p>
-        <a href="{% url 'lesson_list' %}" class="primary-btn">Continue learning</a>
-    {% else %}
-        <p>Your lesson progress will appear once lessons are available.</p>
-    {% endif %}
-</section>
+<div class="workspace-split workspace-split--activity">
+    <section class="workspace-panel" aria-labelledby="recent-results">
+        <h2 id="recent-results">Recent results</h2>
+        {% if recent_attempts %}
+            <ul class="workspace-links">
+                {% for attempt in recent_attempts %}
+                    <li>
+                        <a href="{% url 'quiz_result' attempt.pk %}">
+                            <span>{{ attempt.title }} <small>{{ attempt.get_stage_display }} · {{ attempt.submitted_at|date:"M j, Y" }}</small></span>
+                            <strong>{{ attempt.percentage|floatformat:1 }}%</strong>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="panel-empty">No results yet. Your submissions will appear here.</p>
+        {% endif %}
+    </section>
 
-<div class="section-heading"><h2>Pre-test and post-test</h2></div>
-<div class="stats-grid">
-    <div class="stat-card">
-        <span class="stat-label">Pre-test score</span>
-        <strong>{% if pre_score != None %}{{ pre_score|floatformat:1 }}%{% else %}Awaiting pre-test{% endif %}</strong>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Post-test score</span>
-        <strong>{% if post_score != None %}{{ post_score|floatformat:1 }}%{% else %}Awaiting post-test{% endif %}</strong>
-    </div>
-</div>
-
-<div class="section-heading"><h2>Learning activities</h2></div>
-<div class="feature-grid">
-    <article class="feature-card">
-        <h3>Insurance Lessons</h3>
-        <p>Learn the basics of insurance one lesson at a time.</p>
-        <a href="{% url 'lesson_list' %}" class="primary-btn">Browse lessons</a>
-    </article>
-    <article class="feature-card">
-        <h3>Test Your Knowledge</h3>
-        <p>Take quizzes, work through scenarios, and compare your pre-test and post-test scores.</p>
-        <a href="{% url 'assessment_list' %}" class="primary-btn">Open assessments</a>
-    </article>
-    <article class="feature-card">
-        <h3>Scam Checker</h3>
-        <p>Review warning signs in an insurance offer.</p>
-        <a href="{% url 'scam_checker' %}" class="primary-btn">Open checklist</a>
-    </article>
+    <section class="workspace-panel" aria-labelledby="learning-tools">
+        <h2 id="learning-tools">Learning tools</h2>
+        {% url 'lesson_list' as lessons %}
+        {% url 'insurance_profile' as profile_quiz %}
+        {% url 'scam_checker' as checker %}
+        {% url 'insurance_corner' as corner %}
+        <ul class="shortcut-list">
+            {% include "dashboard/_shortcut.html" with href=lessons label="Insurance Lessons" tone="blue" icon="book" only %}
+            {% include "dashboard/_shortcut.html" with href=profile_quiz label="Insurance Profile Quiz" tone="teal" icon="cap" only %}
+            {% include "dashboard/_shortcut.html" with href=corner label="Insurance Corner" tone="amber" icon="layers" only %}
+            {% include "dashboard/_shortcut.html" with href=checker label="Scam Checker" tone="coral" icon="shield" only %}
+        </ul>
+    </section>
 </div>
 {% endblock %}

@@ -1,71 +1,33 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block body_class %}workspace{% endblock %}
+{% block site_header %}{% endblock %}
+{% block site_messages %}{% endblock %}
 
 {% block content %}
 <div class="dashboard-layout">
     {% with current_page=request.resolver_match.url_name %}
-        {% url 'lesson_list' as lessons_url %}
         {% if user.role == 'ADMIN' or user.is_superuser %}
-            {% url 'admin_dashboard' as overview_url %}
+            {% include "includes/workspace_nav.html" with is_admin=True %}
         {% else %}
-            {% url 'user_dashboard' as overview_url %}
+            {% include "includes/workspace_nav.html" with is_admin=False %}
         {% endif %}
-
-        <nav class="sidebar" aria-label="{% if user.role == 'ADMIN' or user.is_superuser %}Administration navigation{% else %}Learning navigation{% endif %}">
-            <div class="sidebar-heading">{% if user.role == 'ADMIN' or user.is_superuser %}Administration{% else %}Your space{% endif %}</div>
-
-            <a href="{{ overview_url }}" class="side-link"{% if current_page == 'admin_dashboard' or current_page == 'user_dashboard' %} aria-current="page"{% endif %}>
-                Overview
-            </a>
-
-            {% if lessons_url %}
-                <a href="{{ lessons_url }}" class="side-link"{% if current_page == 'lesson_list' %} aria-current="page"{% elif current_page == 'lesson_detail' %} aria-current="location"{% endif %}>
-                    Insurance Lessons
-                </a>
-            {% endif %}
-
-
-            {% if user.role == 'ADMIN' or user.is_superuser %}
-                <a href="{% url 'admin_lesson_list' %}"
-                class="side-link"
-                {% if current_page == 'admin_lesson_list' or current_page == 'lesson_create' or current_page == 'lesson_update' or current_page == 'lesson_delete' %}
-                    aria-current="page"
-                {% endif %}>
-                    Manage Lessons
-                </a>
-            {% endif %}
-
-            {% if user.role == 'ADMIN' or user.is_superuser %}
-                <a href="{% url 'manage_assessments' %}" class="side-link"{% if current_page == 'manage_assessments' or current_page == 'assessment_create' or current_page == 'assessment_update' %} aria-current="page"{% endif %}>
-                    Manage Assessments
-                </a>
-            {% else %}
-                <a href="{% url 'assessment_list' %}" class="side-link"{% if current_page == 'assessment_list' or current_page == 'take_quiz' or current_page == 'quiz_result' %} aria-current="page"{% endif %}>
-                    Assessments
-                </a>
-                <a href="{% url 'insurance_profile' %}" class="side-link"{% if current_page == 'insurance_profile' %} aria-current="page"{% endif %}>
-                    Insurance Profile Quiz
-                </a>
-                <a href="{% url 'scam_checker' %}" class="side-link"{% if current_page == 'scam_checker' %} aria-current="page"{% endif %}>
-                    Scam Checker
-                </a>
-            {% endif %}
-
-            <a href="{% url 'insurance_corner' %}" class="side-link"{% if current_page == 'insurance_corner' %} aria-current="page"{% endif %}>
-                Insurance Corner
-            </a>
-
-            <a href="{% url 'profile_edit' %}" class="side-link"{% if current_page == 'profile_edit' %} aria-current="page"{% endif %}>
-                My Profile
-            </a>
-
-            {% if user.role == 'ADMIN' and user.is_staff or user.is_superuser and user.is_staff %}
-                <a href="{% url 'admin:index' %}" class="side-link">Django Admin</a>
-            {% endif %}
-        </nav>
     {% endwith %}
 
     <div class="dashboard-main">
+        <header class="workspace-topbar">
+            <div class="workspace-page-name">
+                <img class="workspace-mark" src="{% static 'images/insurerance-mark.png' %}" width="26" height="26" alt="">
+                <strong>{% block workspace_title %}{% if user.role == 'ADMIN' or user.is_superuser %}Administration{% else %}Learning workspace{% endif %}{% endblock %}</strong>
+            </div>
+            <a class="workspace-account" href="{% url 'profile_edit' %}" aria-label="Edit profile"{% if request.resolver_match.url_name == 'profile_edit' %} aria-current="page"{% endif %}>
+                <img src="{% static 'images/profile-icon.png' %}" width="88" height="88" alt="">
+            </a>
+        </header>
+        {% include "includes/messages.html" %}
         {% block authenticated_content %}{% endblock %}
     </div>
 </div>
+<script src="{% static 'js/workspace.js' %}"></script>
 {% endblock %}

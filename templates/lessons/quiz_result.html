@@ -2,6 +2,8 @@
 
 {% block title %}{{ attempt.title }} result | InSureRance{% endblock %}
 
+{% block workspace_title %}Assessment Results{% endblock %}
+
 {% block authenticated_content %}
 <a href="{% url 'assessment_list' %}" class="back-link">Back to assessments</a>
 <section class="hero">
@@ -15,7 +17,7 @@
         {% for answer in attempt.feedback %}
             <li class="lesson-article">
                 <strong>{{ answer.prompt }}</strong>
-                <p>Your answer: {{ answer.selected }} ({% if answer.is_correct %}correct{% else %}incorrect{% endif %})</p>
+                <p>Your answer: {{ answer.selected }} <span class="status-label {% if answer.is_correct %}tone-teal{% else %}tone-coral{% endif %}">{% if answer.is_correct %}Correct{% else %}Incorrect{% endif %}</span></p>
                 {% if not answer.is_correct %}<p>Correct answer: {{ answer.correct }}</p>{% endif %}
                 {{ answer.explanation|linebreaks }}
             </li>

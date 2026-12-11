@@ -1,75 +1,101 @@
 {% extends "authenticated_layout.html" %}
+{% load l10n %}
 
 {% block title %}Administration | InSureRance{% endblock %}
+{% block workspace_title %}Administration dashboard{% endblock %}
 
 {% block authenticated_content %}
-<section class="hero">
-    <h1>Administration overview</h1>
-    <p>Welcome back, {{ user.first_name|default:user.username }}.</p>
+<header class="hero workspace-header">
+    <p class="eyebrow">Administration</p>
+    <h1>Welcome back, {{ user.first_name|default:user.username }}!</h1>
+    <p>Review student progress and manage your learning content.</p>
+</header>
+
+<section class="workspace-section" aria-labelledby="platform-statistics">
+    <h2 class="visually-hidden" id="platform-statistics">Platform statistics</h2>
+    <dl class="workspace-metrics workspace-metrics--admin">
+        {% include "dashboard/_metric.html" with label="Total accounts" value=member_count tone="blue" icon="account" only %}
+        {% include "dashboard/_metric.html" with label="Registered students" value=user_count tone="teal" icon="cap" only %}
+        {% include "dashboard/_metric.html" with label="Total lessons" value=total_lessons tone="amber" icon="book" only %}
+        {% include "dashboard/_metric.html" with label="Quiz attempts" value=quiz_count tone="coral" icon="clipboard" only %}
+    </dl>
 </section>
 
-<div class="section-heading"><h2>Platform statistics</h2></div>
-<div class="stats-grid">
-    <div class="stat-card">
-        <span class="stat-label">Total accounts</span>
-        <strong>{{ member_count }}</strong>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Registered students</span>
-        <strong>{{ user_count }}</strong>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Total lessons</span>
-        <strong>{{ total_lessons }}</strong>
-    </div>
+<div class="workspace-split">
+    <section class="workspace-panel" aria-labelledby="completion-title">
+        <h2 id="completion-title">Lesson completion</h2>
+        <p class="panel-intro">Across registered students</p>
+        {% if possible_completions %}
+            {% include "dashboard/_completion_chart.html" with completed=completed_enrollments remaining=remaining_completions total=possible_completions percentage=progress_percentage total_label="Possible completions" only %}
+        {% else %}
+            <p class="panel-empty">Completion will appear once there are students and lessons.</p>
+        {% endif %}
+    </section>
+
+    <section class="workspace-panel" aria-labelledby="assessment-activity">
+        <h2 id="assessment-activity">Assessment activity</h2>
+        <p class="panel-intro">Submissions by assessment type</p>
+        {% if assessment_chart_max %}
+            <ul class="assessment-bars">
+                {% for label, count, tone in assessment_bars %}
+                    <li class="tone-{{ tone }}">
+                        <div class="progress-label"><span>{{ label }}</span><strong>{{ count }}</strong></div>
+                        <meter class="score-meter" value="{{ count|unlocalize }}" min="0" max="{{ assessment_chart_max|unlocalize }}" aria-hidden="true"></meter>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="panel-empty">No assessments have been submitted yet.</p>
+        {% endif %}
+    </section>
 </div>
 
-<section class="feature-card activity-panel">
-    <h2>Lesson completion rate</h2>
-    {% if possible_completions %}
-        <p>{{ progress_percentage }}% complete across registered students</p>
-        <progress class="learning-progress" value="{{ progress_percentage }}" max="100" aria-label="Overall lesson completion"></progress>
-        <p>{{ completed_enrollments }} of {{ possible_completions }} possible lesson completions</p>
-    {% else %}
-        <p>The completion rate will appear once there are students and lessons.</p>
-    {% endif %}
-</section>
-
-<div class="section-heading"><h2>Assessment results</h2></div>
-<div class="stats-grid">
-    <div class="stat-card">
-        <span class="stat-label">Quiz attempts</span>
-        <strong>{{ quiz_count }}</strong>
-        <small>Includes scenarios and pre/post tests</small>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Average quiz score</span>
-        <strong>{% if quiz_count %}{{ average_score|floatformat:1 }}%{% else %}No results yet{% endif %}</strong>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Average pre-test and post-test scores</span>
-        {% if pre_score != None or post_score != None %}
-            <strong>{% if pre_score != None %}{{ pre_score|floatformat:1 }}%{% else %}Pending{% endif %} / {% if post_score != None %}{{ post_score|floatformat:1 }}%{% else %}Pending{% endif %}</strong>
-            <small>Each average uses the submissions for that test</small>
+<div class="workspace-split workspace-split--activity">
+    <section class="workspace-panel" aria-labelledby="recent-activity">
+        <h2 id="recent-activity">Recent learning activity</h2>
+        {% if recent_activity %}
+            <ul class="activity-list">
+                {% for activity in recent_activity %}
+                    <li class="activity-item">
+                        <div>
+                            <strong>{{ activity.student.get_full_name|default:activity.student.username }}</strong>
+                            <small>{{ activity.detail }}</small>
+                        </div>
+                        <span class="activity-tag tone-{{ activity.tone }}">{{ activity.label }}</span>
+                        <time datetime="{{ activity.date|date:'c' }}">{{ activity.date|date:"M j, Y" }}</time>
+                    </li>
+                {% endfor %}
+            </ul>
         {% else %}
-            <strong>No results yet</strong>
+            <p class="panel-empty">Lesson completions and assessment submissions will appear here.</p>
+        {% endif %}
+    </section>
+
+    <section class="workspace-panel" aria-labelledby="admin-content">
+        <h2 id="admin-content">Quick actions</h2>
+        {% url 'lesson_create' as create_lesson %}
+        {% url 'admin_lesson_list' as manage_lessons %}
+        {% url 'manage_assessments' as manage_assessments %}
+        {% url 'insurance_corner' as corner %}
+        <ul class="shortcut-list">
+            {% include "dashboard/_shortcut.html" with href=create_lesson label="Create a lesson" tone="blue" icon="plus" only %}
+            {% include "dashboard/_shortcut.html" with href=manage_lessons label="Manage lessons" tone="teal" icon="book" only %}
+            {% include "dashboard/_shortcut.html" with href=manage_assessments label="Manage assessments" tone="amber" icon="clipboard" only %}
+            {% include "dashboard/_shortcut.html" with href=corner label="Browse Insurance Corner" tone="coral" icon="layers" only %}
+        </ul>
+    </section>
+</div>
+
+<section class="workspace-panel workspace-section" aria-labelledby="admin-assessments">
+    <h2 id="admin-assessments">Assessment performance</h2>
+    <div class="performance-grid">
+        <dl class="performance-average">
+            <dt>Average quiz score</dt>
+            <dd>{% if average_score != None %}{{ average_score|floatformat:1 }}%{% else %}No results yet{% endif %}</dd>
+        </dl>
+        {% if average_score != None %}
+            {% include "dashboard/_assessment_comparison.html" with pre_score=pre_score post_score=post_score only %}
         {% endif %}
     </div>
-</div>
-
-<div class="section-heading"><h2>Learning content</h2></div>
-<div class="feature-grid">
-    <article class="feature-card">
-        <h3>Insurance Lessons</h3>
-        <a href="{% url 'admin_lesson_list' %}" class="primary-btn">Manage lessons</a>
-    </article>
-    <article class="feature-card">
-        <h3>Assessments</h3>
-        <a href="{% url 'manage_assessments' %}" class="primary-btn">Manage assessments</a>
-    </article>
-    <article class="feature-card">
-        <h3>Insurance Corner</h3>
-        <a href="{% url 'insurance_corner' %}" class="primary-btn">Browse resources</a>
-    </article>
-</div>
+</section>
 {% endblock %}

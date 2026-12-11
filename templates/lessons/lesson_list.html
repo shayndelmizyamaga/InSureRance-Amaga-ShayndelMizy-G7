@@ -1,36 +1,29 @@
-
 {% extends "authenticated_layout.html" %}
 
 {% block title %}Insurance Lessons | InSureRance{% endblock %}
 
+{% block workspace_title %}Insurance Lessons{% endblock %}
+
 {% block authenticated_content %}
+<header class="hero">
+    <h1>Insurance Lessons</h1>
+    <p>Explore insurance topics and learn at your own pace.</p>
+</header>
 
-<div class="lesson-page">
-
-    <header class="hero">
-        <h1>Insurance Lessons</h1>
-        <p>Explore insurance topics and learn at your own pace.</p>
-    </header>
-
-    <div class="feature-grid">
+<section class="workspace-section" aria-labelledby="lesson-library">
+    <h2 id="lesson-library">Lesson library</h2>
+    <div class="content-list">
         {% for lesson in lessons %}
-
-            <article class="feature-card">
-                <h2>{{ lesson.title }}</h2>
-
-                <a href="{% url 'lesson_detail' lesson.pk %}"
-                   class="primary-btn">
-                    Read Lesson
-                </a>
+            <article class="content-row">
+                <div>
+                    <h3>{{ lesson.title }}</h3>
+                    <p>{{ lesson.content|truncatewords:21 }}</p>
+                </div>
+                <a class="outline-btn" href="{% url 'lesson_detail' lesson.pk %}" aria-label="Read lesson {{ lesson.title }}">Read lesson <span aria-hidden="true">→</span></a>
             </article>
-
         {% empty %}
-
             <p class="lesson-empty">No insurance lessons available yet.</p>
-
         {% endfor %}
     </div>
-
-</div>
-
+</section>
 {% endblock %}

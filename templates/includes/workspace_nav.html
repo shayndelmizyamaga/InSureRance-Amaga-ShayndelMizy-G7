@@ -1,0 +1,57 @@
+{% load static %}
+<details class="sidebar" open>
+    <summary class="sidebar-toggle">
+        {% include "includes/icon.html" with name="list" only %}
+        <span>{% if is_admin %}Administration menu{% else %}Learning menu{% endif %}</span>
+        {% include "includes/icon.html" with name="chevron" only %}
+    </summary>
+    <div class="sidebar-inner">
+        <a class="brand sidebar-brand" href="{% url 'dashboard' %}">
+            <img src="{% static 'images/insurerance-wordmark.png' %}" width="1674" height="347" alt="InSureRance">
+        </a>
+        <nav class="sidebar-nav" aria-label="{% if is_admin %}Administration navigation{% else %}Learning navigation{% endif %}">
+            <a href="{% if is_admin %}{% url 'admin_dashboard' %}{% else %}{% url 'user_dashboard' %}{% endif %}"
+               class="side-link"{% if current_page == 'admin_dashboard' or current_page == 'user_dashboard' %} aria-current="page"{% endif %}>
+                {% include "includes/icon.html" with name="dashboard" only %} Dashboard
+            </a>
+            <a href="{% url 'lesson_list' %}" class="side-link"{% if current_page == 'lesson_list' %} aria-current="page"{% elif current_page == 'lesson_detail' %} aria-current="location"{% endif %}>
+                {% include "includes/icon.html" with name="book" only %} Insurance Lessons
+            </a>
+            {% if is_admin %}
+                <a href="{% url 'admin_lesson_list' %}" class="side-link"{% if current_page == 'admin_lesson_list' %} aria-current="page"{% elif current_page == 'lesson_create' or current_page == 'lesson_update' or current_page == 'lesson_delete' %} aria-current="location"{% endif %}>
+                    {% include "includes/icon.html" with name="layers" only %} Manage Lessons
+                </a>
+                <a href="{% url 'manage_assessments' %}" class="side-link"{% if current_page == 'manage_assessments' %} aria-current="page"{% elif current_page == 'assessment_create' or current_page == 'assessment_update' %} aria-current="location"{% endif %}>
+                    {% include "includes/icon.html" with name="clipboard" only %} Manage Assessments
+                </a>
+            {% else %}
+                <a href="{% url 'assessment_list' %}" class="side-link"{% if current_page == 'assessment_list' %} aria-current="page"{% elif current_page == 'take_quiz' or current_page == 'quiz_result' %} aria-current="location"{% endif %}>
+                    {% include "includes/icon.html" with name="clipboard" only %} Assessments
+                </a>
+                <a href="{% url 'insurance_profile' %}" class="side-link"{% if current_page == 'insurance_profile' %} aria-current="page"{% endif %}>
+                    {% include "includes/icon.html" with name="cap" only %} Insurance Profile Quiz
+                </a>
+                <a href="{% url 'scam_checker' %}" class="side-link"{% if current_page == 'scam_checker' %} aria-current="page"{% endif %}>
+                    {% include "includes/icon.html" with name="shield" only %} Scam Checker
+                </a>
+            {% endif %}
+            <a href="{% url 'insurance_corner' %}" class="side-link"{% if current_page == 'insurance_corner' %} aria-current="page"{% endif %}>
+                {% include "includes/icon.html" with name="layers" only %} Insurance Corner
+            </a>
+            <a href="{% url 'profile_edit' %}" class="side-link"{% if current_page == 'profile_edit' %} aria-current="page"{% endif %}>
+                {% include "includes/icon.html" with name="account" only %} My Profile
+            </a>
+            {% if is_admin and user.is_staff %}
+                <a href="{% url 'admin:index' %}" class="side-link">
+                    {% include "includes/icon.html" with name="key" only %} Django Admin
+                </a>
+            {% endif %}
+        </nav>
+        <form class="sidebar-session" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="side-link">
+                {% include "includes/icon.html" with name="exit" only %} Log out
+            </button>
+        </form>
+    </div>
+</details>

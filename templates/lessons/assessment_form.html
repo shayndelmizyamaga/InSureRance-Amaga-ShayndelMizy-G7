@@ -2,6 +2,8 @@
 
 {% block title %}{{ title }} | InSureRance{% endblock %}
 
+{% block workspace_title %}{{ title }}{% endblock %}
+
 {% block authenticated_content %}
 <a href="{% url 'manage_assessments' %}" class="back-link">Back to Manage Assessments</a>
 <section class="profile-card">
