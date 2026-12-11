@@ -54,10 +54,11 @@ class UserDashboardView(
         # STUDENT LEARNING PROGRESS
         total_lessons = Lesson.objects.count()
 
-        completed_lessons = LessonProgress.objects.filter(
+        completed_progress = LessonProgress.objects.filter(
             user=self.request.user,
             completed=True
-        ).count()
+        )
+        completed_lessons = completed_progress.count()
 
         progress_percentage = (
             round((completed_lessons / total_lessons) * 100)
@@ -67,7 +68,14 @@ class UserDashboardView(
         context["total_lessons"] = total_lessons
         context["completed_lessons"] = completed_lessons
         context["progress_percentage"] = progress_percentage
-        context.update(assessment_stats(QuizAttempt.objects.filter(user=self.request.user)))
+        attempts = QuizAttempt.objects.filter(user=self.request.user)
+        context.update(
+            next_lesson=Lesson.objects.exclude(
+                pk__in=completed_progress.values("lesson_id")
+            ).order_by("pk").first(),
+            recent_attempts=attempts[:3],
+            **assessment_stats(attempts),
+        )
 
         return context
 

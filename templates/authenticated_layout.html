@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
 <div class="dashboard-layout">
@@ -11,7 +12,10 @@
         {% endif %}
 
         <nav class="sidebar" aria-label="{% if user.role == 'ADMIN' or user.is_superuser %}Administration navigation{% else %}Learning navigation{% endif %}">
-            <div class="sidebar-heading">{% if user.role == 'ADMIN' or user.is_superuser %}Administration{% else %}Your space{% endif %}</div>
+            <div class="sidebar-heading">
+                <img src="{% static 'images/insurerance-shield.png' %}" width="24" height="24" alt="">
+                {% if user.role == 'ADMIN' or user.is_superuser %}Administration{% else %}Learning workspace{% endif %}
+            </div>
 
             <a href="{{ overview_url }}" class="side-link"{% if current_page == 'admin_dashboard' or current_page == 'user_dashboard' %} aria-current="page"{% endif %}>
                 Overview

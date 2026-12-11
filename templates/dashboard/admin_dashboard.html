@@ -3,73 +3,63 @@
 {% block title %}Administration | InSureRance{% endblock %}
 
 {% block authenticated_content %}
-<section class="hero">
+<header class="hero workspace-header">
     <h1>Administration overview</h1>
     <p>Welcome back, {{ user.first_name|default:user.username }}.</p>
+</header>
+
+<section class="workspace-section" aria-labelledby="platform-statistics">
+    <h2 id="platform-statistics">Platform statistics</h2>
+    <dl class="workspace-metrics workspace-metrics--admin">
+        <div>
+            <dt>Total accounts</dt>
+            <dd>{{ member_count }}</dd>
+        </div>
+        <div>
+            <dt>Registered students</dt>
+            <dd>{{ user_count }}</dd>
+        </div>
+        <div>
+            <dt>Total lessons</dt>
+            <dd>{{ total_lessons }}</dd>
+        </div>
+        <div>
+            <dt>Quiz attempts</dt>
+            <dd>{{ quiz_count }}</dd>
+        </div>
+    </dl>
 </section>
 
-<div class="section-heading"><h2>Platform statistics</h2></div>
-<div class="stats-grid">
-    <div class="stat-card">
-        <span class="stat-label">Total accounts</span>
-        <strong>{{ member_count }}</strong>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Registered students</span>
-        <strong>{{ user_count }}</strong>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Total lessons</span>
-        <strong>{{ total_lessons }}</strong>
-    </div>
-</div>
-
-<section class="feature-card activity-panel">
-    <h2>Lesson completion rate</h2>
-    {% if possible_completions %}
-        <p>{{ progress_percentage }}% complete across registered students</p>
-        <progress class="learning-progress" value="{{ progress_percentage }}" max="100" aria-label="Overall lesson completion"></progress>
-        <p>{{ completed_enrollments }} of {{ possible_completions }} possible lesson completions</p>
-    {% else %}
-        <p>The completion rate will appear once there are students and lessons.</p>
-    {% endif %}
-</section>
-
-<div class="section-heading"><h2>Assessment results</h2></div>
-<div class="stats-grid">
-    <div class="stat-card">
-        <span class="stat-label">Quiz attempts</span>
-        <strong>{{ quiz_count }}</strong>
-        <small>Includes scenarios and pre/post tests</small>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Average quiz score</span>
-        <strong>{% if quiz_count %}{{ average_score|floatformat:1 }}%{% else %}No results yet{% endif %}</strong>
-    </div>
-    <div class="stat-card">
-        <span class="stat-label">Average pre-test and post-test scores</span>
-        {% if pre_score != None or post_score != None %}
-            <strong>{% if pre_score != None %}{{ pre_score|floatformat:1 }}%{% else %}Pending{% endif %} / {% if post_score != None %}{{ post_score|floatformat:1 }}%{% else %}Pending{% endif %}</strong>
-            <small>Each average uses the submissions for that test</small>
+<div class="workspace-split">
+    <section class="workspace-panel continuation-panel" aria-labelledby="completion-title">
+        <h2 id="completion-title">Lesson completion</h2>
+        {% if possible_completions %}
+            <div class="progress-label">
+                <span>Across registered students</span>
+                <strong>{{ progress_percentage }}%</strong>
+            </div>
+            <progress class="learning-progress" value="{{ progress_percentage }}" max="100" aria-label="Overall lesson completion"></progress>
+            <p>{{ completed_enrollments }} of {{ possible_completions }} possible lesson completions</p>
         {% else %}
-            <strong>No results yet</strong>
+            <p>The completion rate will appear once there are students and lessons.</p>
         {% endif %}
-    </div>
+    </section>
+    <section class="workspace-panel" aria-labelledby="admin-assessments">
+        <h2 id="admin-assessments">Assessment results</h2>
+        <p class="assessment-average">
+            Average quiz score
+            <strong>{% if average_score != None %}{{ average_score|floatformat:1 }}%{% else %}No results yet{% endif %}</strong>
+        </p>
+        {% include "dashboard/_assessment_comparison.html" %}
+    </section>
 </div>
 
-<div class="section-heading"><h2>Learning content</h2></div>
-<div class="feature-grid">
-    <article class="feature-card">
-        <h3>Insurance Lessons</h3>
-        <a href="{% url 'admin_lesson_list' %}" class="primary-btn">Manage lessons</a>
-    </article>
-    <article class="feature-card">
-        <h3>Assessments</h3>
-        <a href="{% url 'manage_assessments' %}" class="primary-btn">Manage assessments</a>
-    </article>
-    <article class="feature-card">
-        <h3>Insurance Corner</h3>
-        <a href="{% url 'insurance_corner' %}" class="primary-btn">Browse resources</a>
-    </article>
-</div>
+<section class="workspace-section" aria-labelledby="admin-content">
+    <h2 id="admin-content">Learning content</h2>
+    <ul class="workspace-links">
+        <li><a href="{% url 'admin_lesson_list' %}">Manage lessons <span aria-hidden="true">→</span></a></li>
+        <li><a href="{% url 'manage_assessments' %}">Manage assessments <span aria-hidden="true">→</span></a></li>
+        <li><a href="{% url 'insurance_corner' %}">Browse Insurance Corner <span aria-hidden="true">→</span></a></li>
+    </ul>
+</section>
 {% endblock %}

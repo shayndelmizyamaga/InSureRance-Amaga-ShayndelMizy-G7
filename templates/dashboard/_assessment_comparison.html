@@ -1,0 +1,33 @@
+{% load l10n %}
+{% if pre_score != None or post_score != None %}
+    <div class="assessment-comparison">
+        <div>
+            <div class="progress-label">
+                <span>Pre-test</span>
+                {% if pre_score != None %}
+                    <strong>{{ pre_score|floatformat:1 }}%</strong>
+                {% else %}
+                    <span>Awaiting pre-test</span>
+                {% endif %}
+            </div>
+            {% if pre_score != None %}
+                <meter class="score-meter score-meter--pre" value="{{ pre_score|unlocalize }}" min="0" max="100" aria-label="Average pre-test score"></meter>
+            {% endif %}
+        </div>
+        <div>
+            <div class="progress-label">
+                <span>Post-test</span>
+                {% if post_score != None %}
+                    <strong>{{ post_score|floatformat:1 }}%</strong>
+                {% else %}
+                    <span>Awaiting post-test</span>
+                {% endif %}
+            </div>
+            {% if post_score != None %}
+                <meter class="score-meter score-meter--post" value="{{ post_score|unlocalize }}" min="0" max="100" aria-label="Average post-test score"></meter>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <p>No results yet</p>
+{% endif %}

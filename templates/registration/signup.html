@@ -1,40 +1,15 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Register | InSureRance{% endblock %}
 
 {% block content %}
 <div class="auth-page">
     <div class="auth-shell">
 
-        <div class="auth-visual">
-            <div class="auth-visual-content">
-                <h1>InSureRance</h1>
-                <p class="auth-tagline">
-                    Learn insurance in a simpler, friendlier, and smarter way.
-                </p>
-
-                <div class="auth-points">
-                    <div class="point-card">
-                        <strong>Learn</strong>
-                        <span>Understand insurance basics step by step.</span>
-                    </div>
-                    <div class="point-card">
-                        <strong>Explore</strong>
-                        <span>Discover topics that match your needs.</span>
-                    </div>
-                    <div class="point-card">
-                        <strong>Protect</strong>
-                        <span>Build confidence in making informed decisions.</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <div class="auth-form-panel">
             <div class="auth-form-box">
-                <h2>Create an account</h2>
-                <p class="auth-subtitle">
-                    Start learning about insurance with InSureRance.
-                </p>
+                <h1>Create an account</h1>
+                <p class="auth-subtitle">Start learning with InSureRance.</p>
 
                 <form method="post">
                     {% csrf_token %}
@@ -42,7 +17,7 @@
                     {{ form.non_field_errors }}
 
                     {% for field in form %}
-                        <div class="form-field">
+                        <div class="form-field{% if field.name != 'first_name' and field.name != 'last_name' %} form-field--wide{% endif %}">
                             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
 
                             {{ field }}
@@ -51,9 +26,7 @@
                                 <small id="username-status" class="field-status" aria-live="polite"></small>
                             {% endif %}
 
-                            {% for error in field.errors %}
-                                <small class="field-error">{{ error }}</small>
-                            {% endfor %}
+                            {{ field.errors }}
                         </div>
                     {% endfor %}
 
@@ -69,6 +42,11 @@
             </div>
         </div>
 
+        <aside class="auth-visual">
+            <img src="{% static 'images/insurerance-logo.png' %}" width="2172" height="724" alt="InSureRance">
+            <p class="auth-tagline">Get familiar with insurance.</p>
+            <p>Build your understanding of policies and coverage, test what you’ve learned, and track your progress.</p>
+        </aside>
     </div>
 </div>
 
@@ -217,11 +195,14 @@ function addPasswordToggle(inputId) {
     button.type = "button";
     button.className = "password-toggle";
     button.textContent = "Show";
+    const fieldLabel = input.labels[0].textContent.trim().toLowerCase();
+    button.setAttribute("aria-label", "Show " + fieldLabel);
 
     button.addEventListener("click", function () {
         const isHidden = input.type === "password";
         input.type = isHidden ? "text" : "password";
         button.textContent = isHidden ? "Hide" : "Show";
+        button.setAttribute("aria-label", button.textContent + " " + fieldLabel);
     });
 
     wrapper.appendChild(button);
