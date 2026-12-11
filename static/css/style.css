@@ -261,16 +261,19 @@ textarea {
 }
 
 .landing-hero {
-    padding-block: clamp(44px, 6vw, 88px);
+    position: relative;
+    display: grid;
+    align-content: center;
+    min-height: clamp(520px, 45vw, 680px);
+    padding-block: clamp(48px, 5vw, 72px);
     background: var(--page);
     border-bottom: 1px solid var(--line);
 }
 
-.landing-hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    align-items: center;
-    gap: clamp(24px, 4vw, 64px);
+.landing-intro {
+    position: relative;
+    z-index: 1;
+    max-width: min(46%, 34rem);
 }
 
 .eyebrow {
@@ -292,7 +295,7 @@ textarea {
 }
 
 .landing h1 {
-    font-size: clamp(54px, 6.1vw, 96px);
+    font-size: clamp(49px, 5.15vw, 78px);
 }
 
 .landing h1 em {
@@ -326,12 +329,14 @@ textarea {
 }
 
 .landing-illustration {
+    position: absolute;
+    inset: 0 0 0 auto;
     display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
+    width: 72%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% center;
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .12) 18%, rgb(0 0 0 / .55) 34%, #000 52%);
 }
 
 .landing-learning,
@@ -424,13 +429,29 @@ textarea {
 }
 
 @media (max-width: 760px) {
-    .landing-hero-grid,
     .landing-section-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .landing-hero {
+        min-height: 0;
+        padding: 44px 0 0;
+    }
+
+    .landing-intro {
+        max-width: 34rem;
+    }
+
     .landing h1 {
         max-width: 12ch;
+    }
+
+    .landing-illustration {
+        position: static;
+        width: 100%;
+        height: auto;
+        margin-top: 14px;
+        mask-image: linear-gradient(to bottom, transparent, #000 18%);
     }
 }
 
